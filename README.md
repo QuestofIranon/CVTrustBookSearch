@@ -1,0 +1,105 @@
+## Assignment Details
+
+You're picking up the book search project from a developer who has left the team. Everything
+we have on it is in [HANDOFF.md](./HANDOFF.md). It's a real-world handoff: notes, a Slack
+thread, tickets and QA feedback, not a tidy spec.
+
+Use whatever tools you normally would, including AI tools (Claude Code, Codex, Cursor, Copilot
+or anything else). We'd like to see how you work, so keep your history as you go.
+
+### Time
+
+Spend about **6 hours** in total. We don't expect you to finish everything in that time. Plan the
+whole project first, then build in priority order and stop when the time is up. Note in
+`AI_NOTES.md` roughly how long you spent and what you'd do next.
+
+### Before you start
+
+**Make sure your AI tool keeps your history.** We ask for your full prompt history at the end
+(see [Submitting your AI history](#submitting-your-ai-history)). Some tools delete old sessions
+automatically, so check this first.
+
+### What we want from you
+
+1. **`PLAN.md`, committed before any feature code.** Cover what you're going to build,
+   anything you had to assume, and how you're breaking up the work. If your plan changes along
+   the way, update it and note why.
+1. **Commits that follow your plan.** At least one commit per phase, with the phase named in
+   the message. Please don't squash your history.
+1. **Your AI history** in an `ai-log/` folder. See below.
+1. **Your AI setup.** Commit any instruction files, custom commands, skills or agent
+   definitions you used (for example `AGENTS.md`, `CLAUDE.md`, `.cursorrules`).
+   Leave any AI attribution your tools add to commits and PRs; there's no need to hide AI use.
+1. **`AI_NOTES.md`.** A short write-up covering:
+    - where the AI got something wrong and how you caught it
+    - what you changed in your prompts or plan as a result
+    - anything you chose to write or fix by hand, and why
+1. **Working code.** All code you write should have passing tests, and none of the tests
+   should hit the real API. You are free to use any library you see fit.
+
+If you didn't use AI tools for some or all of the work, that's fine. Say so in `AI_NOTES.md`.
+
+### Questions
+
+If something in the handoff is unclear, do what you would on the job when nobody is around to
+ask: write down your assumption in `PLAN.md` and keep going.
+
+### How we evaluate
+
+We look at how you worked as much as what you built. A well-planned submission that doesn't
+finish everything will score better than a complete one with no visible process.
+
+### Submitting your AI history
+
+Put your AI history in an `ai-log/` folder. Send the **raw, unedited** history: we want to see
+how you worked, not a polished summary. Use one file per session where you can, and add a short
+`ai-log/README.md` saying which tool you used and which phase each file covers.
+
+| Tool | How to export |
+|---|---|
+| **Claude Code** | Run `/export <filename>` at the end of each session for a readable copy. Also include the raw `.jsonl` files from `~/.claude/projects/<project-folder>/`, which include subagent sessions. Old sessions are deleted after 30 days by default: set `cleanupPeriodDays` higher in `~/.claude/settings.json` before you begin. |
+| **Codex CLI** | It has no built-in export command. Copy the `rollout-*.jsonl` files for this project from `~/.codex/sessions/YYYY/MM/DD/` (or `$CODEX_HOME/sessions/` if you changed `CODEX_HOME`). |
+| **Cursor** | In each Agent chat, open the chat menu and choose **Export Chat**. This saves the chat as Markdown. |
+| **GitHub Copilot (VS Code)** | Open the Command Palette and run **Chat: Export Chat...** for each session. This saves JSON. Older versions call it "Export Session". |
+| **Gemini CLI** | Run `/chat share <name>.md` in each session. `/chat save` is not an export; it only lets you resume the session later. |
+| **Aider** | Include `.aider.chat.history.md` from the project root. |
+| **Web chat (ChatGPT, Claude.ai, Gemini)** | Use the share link or the app's export option, and paste the full conversation into a Markdown file. |
+| **Anything else** | Any complete, raw export works. Tell us in `ai-log/README.md` how you produced it. |
+
+**Remove anything sensitive** (API keys, tokens, personal information) before you submit.
+Replace it with `[REDACTED]` rather than deleting whole messages.
+
+
+### Submitting
+
+Reply to the email you received with this assignment, using either:
+
+- **A link to your repository.** If it's private, give everyone on that email access.
+- **A zip of your project.** Include the `.git` folder so we can see your commit history, and
+  leave out `vendor/` and `node_modules/`.
+
+Check that `PLAN.md`, `AI_NOTES.md` and `ai-log/` are included either way.
+
+### Provided Base Project
+This provided base project uses Vue, Vite, Laravel and Inertia in a dockerized environment.
+Feel free to use this project as a template for your assigment (DO NOT FORK this project).
+
+![Template](./readme/template.jpg)
+
+
+#### Install Project Dependencies 
+
+1. Create your environment file (Docker Compose reads `WWWUSER`/`WWWGROUP` from it, so do this first) <br> `cp .env.example .env`
+1. Build the container <br> `docker compose build web-server`
+1. Install composer dependencies <br> `docker compose run --rm web-server composer install`
+1. Install npm dependencies <br> `docker compose run --rm web-server npm install --legacy-peer-deps`
+1. Generate the application key <br> `docker compose run --rm web-server php artisan key:generate`
+
+#### Run the App
+
+1. Create the database and run migrations <br> `docker compose run --rm web-server sh -c "touch database/database.sqlite && php artisan migrate"`
+1. Build the frontend <br> `docker compose run --rm web-server npm run build`
+1. Start the server <br> `docker compose up -d web-server`
+1. Open the search page at <http://localhost/books>
+
+The app is served on port 80 by default. If that port is already in use, set `APP_PORT` in `.env` (for example `APP_PORT=8000`) and open <http://localhost:8000/books> instead.
