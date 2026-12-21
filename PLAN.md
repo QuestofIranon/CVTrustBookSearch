@@ -83,7 +83,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | Ticket | Title | Status | Notes |
 | -------- | ------- | -------- | ------- |
 | BOOK-1 | Search books by title | Done | Fixed title encoding and requested book details. See the BOOK-1 plan below. |
-| **BOOK-16** | Setup the proper User-Agent with an app name and contact email for open library | To do | Open Library request |  
+| **BOOK-16** | Identify Open Library search requests | In progress | Send the configured app name and contact email when both are valid. |
 | BOOK-2 | Results list, top 10 | In progress | |
 | BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
 | BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
@@ -117,6 +117,19 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 - Run Vitest on the target revision's `resources/js/Tests` before checking PHP coverage so frontend-only changes also get tested. Report Vitest results separately because the project has no JavaScript coverage provider.
 - Compare Git's changed lines under `app/` with PHPUnit's Clover statement counts. Run the target commit's suite in a temporary export to keep the reported line numbers aligned with its code, even when the working tree differs.
 - Reuse installed packages when the Composer files match. This avoids dependency downloads and keeps the check usable offline. Skip the optional threshold when there are no changed executable lines.
+
+#### BOOK-16 plan
+
+1. Read `OPEN_LIBRARY_APP_NAME` and `OPEN_LIBRARY_CONTACT_EMAIL` through Laravel's service configuration. Document `CVTrustBookSearch` and a commented email example in `.env.example`.
+2. Add `BookSearch::userAgent()` to validate both values and format `AppName (contact@example.com)`. Attach that header only to outgoing Open Library searches.
+3. When either value is missing or invalid, continue the search without a User-Agent and log one warning per outgoing request. Keep configuration, member data and search terms out of the warning.
+4. Test valid, missing, blank, malformed and control-character inputs. Use HTTP fakes and a log spy to verify the actual header, warning count, successful results, and absence of requests or warnings on blank and rejected searches.
+5. Document configuration and cache refresh steps. Run the PHP tests, Pint, Vitest and the PR coverage check.
+
+##### BOOK-16 decision log
+
+- Dedicated variables keep Open Library identification independent of Laravel's application name, session cookie and mail settings. The contact address is unknown, so leave it unset until explicitly configured. Use a monitored address before launch.
+- Guzzle supplies a default User-Agent. Remove it on the individual outgoing request when either value is unusable so no identifying header is sent. Leave rate limiting and HTTP 429 handling to BOOK-19.
 
 ### Phase 2: Version Upgrades
 
