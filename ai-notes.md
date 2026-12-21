@@ -20,3 +20,4 @@
 ## Book-16
 
 - had to correct the ai plan for how to handle cases when environment variable isn't set, it assumed it should send a place holder but I specified to not use the identifiers at all if they are not configured
+- small straightforward ticket so not much else was necessary to change
