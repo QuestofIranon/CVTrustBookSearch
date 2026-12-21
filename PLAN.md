@@ -108,6 +108,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 - Request the five optional details now so BOOK-3 can use them without another search. Keep author names and first sentences as arrays and the cover ID for a future thumbnail. Books without details still appear in the list.
 - Keep the current ten results and alphabetical order until BOOK-2 and BOOK-10 resolve the result count and sorting. Preserve author searches for BOOK-14. Leave the visible UI, User-Agent, rate limiting and other QA work to their existing tickets.
 - Disable Inertia server-side rendering in the search tests because a local SSR bundle triggers an extra HTTP request that obscures the Open Library request count.
+- Extract query construction and result sorting into `BookSearch` so PHPUnit can test them without starting Laravel. Keep validation, HTTP encoding and Inertia assertions in the feature tests.
 
 ### Phase 2: Version Upgrades
 
