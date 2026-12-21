@@ -4,7 +4,15 @@ import TextInput from '@/Components/TextInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{
-    books: { title: string; key: string }[];
+    books: {
+        title: string;
+        key: string;
+        first_publish_year?: number;
+        number_of_pages_median?: number;
+        author_name?: string[];
+        first_sentence?: string[];
+        cover_i?: number;
+    }[];
     title: string;
 }>();
 

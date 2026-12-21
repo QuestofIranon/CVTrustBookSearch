@@ -18,28 +18,17 @@ class BookSearchController extends Controller
 
     public function search(Request $request)
     {
-        $title = $request->input('title');
-        $author = $request->input('author');
+        $search = array_filter($request->validate([
+            'title' => ['nullable', 'string'],
+            'author' => ['nullable', 'string'],
+        ]), 'filled');
         $books = [];
 
-        if ($title || $author) {
-            $url = 'https://openlibrary.org/search.json?';
-
-            if ($title) {
-                $url .= 'title='.$title;
-                if ($author) {
-                    $url .= '&author='.$author;
-                }
-            } else {
-                if ($author) {
-                    $url .= 'author='.$author;
-                }
-            }
-
-            // only grab what we need, the full response is huge
-            $url .= '&fields=title,key&limit=10';
-
-            $response = Http::get($url);
+        if ($search) {
+            $response = Http::get('https://openlibrary.org/search.json', $search + [
+                'fields' => 'title,key,first_publish_year,number_of_pages_median,author_name,first_sentence,cover_i',
+                'limit' => 10,
+            ]);
 
             if ($response->successful()) {
                 $books = collect($response->json('docs'))
@@ -51,7 +40,7 @@ class BookSearchController extends Controller
 
         return Inertia::render('BookSearch', [
             'books' => $books,
-            'title' => $title,
+            'title' => $search['title'] ?? '',
         ]);
     }
 }
