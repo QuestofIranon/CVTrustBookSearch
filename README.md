@@ -117,9 +117,17 @@ After [installing dependencies](#install-project-dependencies), run the commands
 
 [PHPUnit](./phpunit.xml) uses an in-memory SQLite database, so tests need no local database setup. The book search feature tests mock Open Library and block unexpected HTTP requests.
 
+#### Run frontend tests
+
+Run Vitest against the working tree, including uncommitted changes, from the project root.
+
+```sh
+docker compose exec -T web-server npm test -- resources/js/Tests
+```
+
 #### Check coverage of changed PHP lines
 
-With `web-server` running, run one of these commands from the project root. Use only trusted revisions because the script runs the selected commit's PHPUnit suite.
+With `web-server` running, run one of these commands from the project root. Use only trusted revisions. The script runs the selected revision's Vitest tests under `resources/js/Tests` first, even when no PHP lines changed. If they pass and there are changed PHP lines, it runs PHPUnit. The coverage percentage and `--min` apply only to PHP.
 
 ```sh
 # Latest commit compared with its first parent
@@ -137,6 +145,6 @@ docker compose exec -T web-server php scripts/diff-coverage.php origin/main...HE
 
 For a PR, fetch the latest base branch first with `git fetch origin main`. Replace `origin/main` if the PR targets another branch. Both revisions and their common ancestor must be available locally.
 
-The script runs the target revision in a temporary directory, leaving your checkout and uncommitted edits alone. It reuses installed Composer packages and the built Vite manifest. If the target's `composer.json` or `composer.lock` differs, use a checkout with matching dependencies.
+The script runs the target revision in a temporary directory, leaving your checkout and uncommitted edits alone. It reuses installed npm and Composer packages and the built Vite manifest. If dependency checks fail, use a checkout with matching dependencies.
 
 The terminal shows covered and total lines per file, uncovered line numbers, and the combined percentage. Only added or modified executable lines under `app/` count. Deleted lines, comments and test files are excluded. Exit status is `0` on success or no applicable lines, `1` below the optional minimum, and `2` for a failed run, including failing tests.
