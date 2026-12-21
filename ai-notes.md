@@ -13,6 +13,10 @@
   - decided to move upgrades until after the initial search books by feature title was completed
 - Most of my plan document was written by hand, I preferred to have better understanding of what is going on before handing off work to codex
 
-## Book 1
+## Book-1
 
 - I added additional testing requirements to agents.md since unit tests were not being produced.
+
+## Book-16
+
+- had to correct the ai plan for how to handle cases when environment variable isn't set, it assumed it should send a place holder but I specified to not use the identifiers at all if they are not configured

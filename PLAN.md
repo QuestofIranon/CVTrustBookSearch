@@ -89,7 +89,6 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
 | **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
 | BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
-| **BOOK-22** | Persist search state in the URL | To do | Refreshing or sharing the link should restore the search terms, filters, sort order and page. |
 | **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
 | **BOOK-24** | Display empty search results | To do | Show a "No results found" message when a search returns no books. |
 | **BOOK-25** | Prevent stale search results | To do | When a user changes a search quickly, earlier responses must never overwrite the latest results. |
@@ -158,3 +157,13 @@ Phase 3 is to expand to the additional features requested to complete the projec
 | BOOK-8 | Language filter | To do | ~~waiting on Priya~~, mvp: english / spanish/ french |  
 | BOOK-9 | Pagination | To do | |
 | BOOK-10 | Sort options | To do | default to newest first (per message from Priya), alphabetical is not necessary |
+
+### Stretch Phase
+
+- Stretch phase is for tickets that got moved out of their existing phases that we would like to complete before launch but are not necessary
+
+| Ticket | Title | Status | Notes |
+| -------- | ------- | -------- | ------- |
+| **BOOK-22** | Persist search state in the URL | To do | Refreshing or sharing the link should restore the search terms, filters, sort order and page. |
+
+Moved this out of Phase 1, it was a feature recommendation coming from QA but not specified as a requirement anywhere else
