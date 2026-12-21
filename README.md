@@ -95,6 +95,19 @@ Feel free to use this project as a template for your assigment (DO NOT FORK this
 1. Install npm dependencies <br> `docker compose run --rm web-server npm install --legacy-peer-deps`
 1. Generate the application key <br> `docker compose run --rm web-server php artisan key:generate`
 
+#### Identify Open Library requests
+
+Set both values in `.env` to identify outgoing searches to [Open Library](https://openlibrary.org/developers/api). Replace the example email with a monitored team address before launch.
+
+```dotenv
+OPEN_LIBRARY_APP_NAME=CVTrustBookSearch
+OPEN_LIBRARY_CONTACT_EMAIL=hello@example.com
+```
+
+These settings are independent of Laravel's `APP_NAME` and mail settings. The example above sends `User-Agent: CVTrustBookSearch (hello@example.com)`. The email is commented out in `.env.example` so a new installation sends no placeholder by default.
+
+If either value is missing, blank or invalid, search continues without a User-Agent. Each outgoing search logs one warning without the configured values. Check both settings if you see this warning. Use a name without control characters and a valid email address. If Laravel configuration is cached, run `docker compose exec -T web-server php artisan config:clear` locally or rebuild the cache during deployment with `php artisan config:cache`.
+
 #### Run the App
 
 1. Create the database and run migrations <br> `docker compose run --rm web-server sh -c "touch database/database.sqlite && php artisan migrate"`

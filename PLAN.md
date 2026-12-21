@@ -83,7 +83,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | Ticket | Title | Status | Notes |
 | -------- | ------- | -------- | ------- |
 | BOOK-1 | Search books by title | Done | Fixed title encoding and requested book details. See the BOOK-1 plan below. |
-| **BOOK-16** | Identify Open Library search requests | In progress | Send the configured app name and contact email when both are valid. |
+| **BOOK-16** | Identify Open Library search requests | Done | Send the configured app name and contact email when both are valid. Otherwise omit the header and warn once per search. |
 | BOOK-2 | Results list, top 10 | In progress | |
 | BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
 | BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |

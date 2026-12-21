@@ -9,6 +9,33 @@ use PHPUnit\Framework\TestCase;
 
 class BookSearchTest extends TestCase
 {
+    public static function userAgents(): array
+    {
+        return [
+            'configured' => ['CVTrustBookSearch', 'books@example.org', 'CVTrustBookSearch (books@example.org)'],
+            'explicit placeholder' => ['Library', 'hello@example.com', 'Library (hello@example.com)'],
+            'trimmed name and email alias' => [' Library ', 'books+api@example.org', 'Library (books+api@example.org)'],
+            'missing name' => [null, 'books@example.org', null],
+            'missing email' => ['Library', null, null],
+            'both missing' => [null, null, null],
+            'empty name' => ['', 'books@example.org', null],
+            'blank name' => ['   ', 'books@example.org', null],
+            'empty email' => ['Library', '', null],
+            'blank email' => ['Library', '   ', null],
+            'invalid email' => ['Library', 'invalid', null],
+            'non-string name' => [true, 'books@example.org', null],
+            'non-string email' => ['Library', false, null],
+            'name injection' => ["Library\r\nX-Extra: injected", 'books@example.org', null],
+            'email injection' => ['Library', "books@example.org\r\nX-Extra: injected", null],
+        ];
+    }
+
+    #[DataProvider('userAgents')]
+    public function test_formats_only_valid_user_agents(mixed $name, mixed $email, ?string $expected): void
+    {
+        $this->assertSame($expected, BookSearch::userAgent($name, $email));
+    }
+
     public static function filters(): array
     {
         return [
