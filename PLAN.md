@@ -16,10 +16,15 @@ Some notes I took from the preplan
   - compliance mentioned third party scripts need to be security reviewed, have the updated versions of these been reviewed?
   - Devon (infra) asked us to move off of it, does that mean they are approved?
 
+### Unknowns
+
+- There is no available information on how many active users are anticipated, or how many users exist to help guide a rough estimate
+- Are the upgrades for Laravel, node, and inertia required to go through a security review?
+
 ## Tickets
 
 I have sorted the tickets in my estimated priority order and created tickets to fill in for additional requirements I identified from the hand  
-off paper. Since it was in progress, I have decided to prioritize validating Marcus's ticket. I also identified that infra has been requesting  
+off paper. Since it was in progress, I have decided to prioritize finishing Marcus's ticket. I also identified that infra has been requesting  
 that we upgrade Node, Intertia, and Laravel. I think it's best to do this at an early stage before knocking out more critical feature work to avoid  
 adding technical debt.
 
@@ -70,6 +75,8 @@ This is my initial prioritization of tickets, I broke them down and any changes 
 ## Phases
 
 ### Phase 1: MVP - Search by Book Title
+
+The goal of phase 1 is to have a working MVP that covers searching by the book title and clear up some of the issues such as hitting rate limits + fixing up issues discovered by QA.
 
 #### Phase 1 Tickets
 
