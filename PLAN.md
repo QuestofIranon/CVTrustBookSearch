@@ -112,6 +112,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 
 ##### Phase 1 test coverage decision log
 
+- Set `LARAVEL_BYPASS_ENV_CHECK=1` only on the coverage step after the Laravel Vite plugin [blocked Vitest in CI](https://github.com/QuestofIranon/CVTrustBookSearch/actions/runs/50897023946). The [rerun passed](https://github.com/QuestofIranon/CVTrustBookSearch/actions/runs/50897279170). The override also disables deployment environment checks, so review the [scope and removal criteria](README.md#laravel-vite-plugin-override) during tool upgrades.
 - Run the existing diff script on GitHub pull requests with an inclusive 80% minimum. Check out the PR head with full history so Git can find the merge base and exclude unrelated changes on the target branch. Use the runner's PHP, Xdebug and Node with read-only repository access.
 - Run Vitest on the target revision's `resources/js/Tests` before checking PHP coverage so frontend-only changes also get tested. Report Vitest results separately because the project has no JavaScript coverage provider.
 - Compare Git's changed lines under `app/` with PHPUnit's Clover statement counts. Run the target commit's suite in a temporary export to keep the reported line numbers aligned with its code, even when the working tree differs.
