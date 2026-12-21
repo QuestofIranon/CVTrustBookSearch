@@ -103,3 +103,16 @@ Feel free to use this project as a template for your assigment (DO NOT FORK this
 1. Open the search page at <http://localhost/books>
 
 The app is served on port 80 by default. If that port is already in use, set `APP_PORT` in `.env` (for example `APP_PORT=8000`) and open <http://localhost:8000/books> instead.
+
+#### Run PHP Tests
+
+After [installing dependencies](#install-project-dependencies), run the commands below from the project root with `web-server` running (`docker compose up -d web-server`). Before running the full feature suite for the first time, build the frontend with `docker compose run --rm web-server npm run build` so Laravel can load the Vite manifest.
+
+| When to run | Command |
+| --- | --- |
+| Check isolated logic in `tests/Unit` | `docker compose exec -T web-server php artisan test --testsuite=Unit` |
+| Check Laravel routes and responses in `tests/Feature` | `docker compose exec -T web-server php artisan test --testsuite=Feature` |
+| Run only the book search tests across both suites | `docker compose exec -T web-server php artisan test --filter=BookSearchTest` |
+| Run both suites before opening a pull request | `docker compose exec -T web-server php artisan test` |
+
+[PHPUnit](./phpunit.xml) uses an in-memory SQLite database, so tests need no local database setup. The book search feature tests mock Open Library and block unexpected HTTP requests.
