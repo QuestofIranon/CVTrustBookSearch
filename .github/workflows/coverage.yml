@@ -1,0 +1,30 @@
+name: PR coverage
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Vitest and PHP diff coverage (80%)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install locked dependencies and build the Vite manifest
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci --legacy-peer-deps --no-audit
+          npm run build-container
+
+      - name: Run frontend tests and check changed PHP lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          XDEBUG_MODE: coverage
+        run: php scripts/diff-coverage.php "${BASE_SHA}...HEAD" --min=80

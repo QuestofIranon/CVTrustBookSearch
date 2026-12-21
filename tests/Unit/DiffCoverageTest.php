@@ -34,8 +34,9 @@ class DiffCoverageTest extends TestCase
     public static function thresholds(): array
     {
         return [
-            'meets minimum' => [75, 0, ''],
-            'below minimum' => [75.1, 1, "Coverage is below the required 75.1%.\n"],
+            'above minimum' => [79.9, 0, ''],
+            'meets CI minimum' => [80, 0, ''],
+            'below minimum' => [80.1, 1, "Coverage is below the required 80.1%.\n"],
         ];
     }
 
@@ -53,12 +54,13 @@ class DiffCoverageTest extends TestCase
                 <line num="1" type="stmt" count="0"/>
                 <line num="2" type="stmt" count="2"/>
                 <line num="3" type="stmt" count="1"/>
+                <line num="4" type="stmt" count="1"/>
             </file>
         </package></project></coverage>
         XML);
-        $changes = DiffCoverage::changedLines("+++ b/app/One.php\n@@ -1 +1,2 @@\n+++ b/app/Two.php\n@@ -0,0 +1,3 @@");
+        $changes = DiffCoverage::changedLines("+++ b/app/One.php\n@@ -1 +1,2 @@\n+++ b/app/Two.php\n@@ -0,0 +1,4 @@");
 
-        $this->expectOutputString("app/One.php  1/1 (100.0%)\napp/Two.php  2/3 (66.7%)  Uncovered lines: 1\nTotal  3/4 (75.0%)\n".$message);
+        $this->expectOutputString("app/One.php  1/1 (100.0%)\napp/Two.php  3/4 (75.0%)  Uncovered lines: 1\nTotal  4/5 (80.0%)\n".$message);
         $this->assertSame($status, DiffCoverage::report($changes, $coverage, '/repo', $min));
     }
 
