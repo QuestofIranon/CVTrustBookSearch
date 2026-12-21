@@ -116,3 +116,27 @@ After [installing dependencies](#install-project-dependencies), run the commands
 | Run both suites before opening a pull request | `docker compose exec -T web-server php artisan test` |
 
 [PHPUnit](./phpunit.xml) uses an in-memory SQLite database, so tests need no local database setup. The book search feature tests mock Open Library and block unexpected HTTP requests.
+
+#### Check coverage of changed PHP lines
+
+With `web-server` running, run one of these commands from the project root. Use only trusted revisions because the script runs the selected commit's PHPUnit suite.
+
+```sh
+# Latest commit compared with its first parent
+docker compose exec -T web-server php scripts/diff-coverage.php HEAD
+
+# A specific commit, even when a different branch is checked out
+docker compose exec -T web-server php scripts/diff-coverage.php 6254037
+
+# All committed changes since this branch diverged from origin/main
+docker compose exec -T web-server php scripts/diff-coverage.php origin/main...HEAD
+
+# Fail if fewer than 80% of the changed executable lines were covered
+docker compose exec -T web-server php scripts/diff-coverage.php origin/main...HEAD --min=80
+```
+
+For a PR, fetch the latest base branch first with `git fetch origin main`. Replace `origin/main` if the PR targets another branch. Both revisions and their common ancestor must be available locally.
+
+The script runs the target revision in a temporary directory, leaving your checkout and uncommitted edits alone. It reuses installed Composer packages and the built Vite manifest. If the target's `composer.json` or `composer.lock` differs, use a checkout with matching dependencies.
+
+The terminal shows covered and total lines per file, uncovered line numbers, and the combined percentage. Only added or modified executable lines under `app/` count. Deleted lines, comments and test files are excluded. Exit status is `0` on success or no applicable lines, `1` below the optional minimum, and `2` for a failed run, including failing tests.

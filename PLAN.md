@@ -110,6 +110,11 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 - Disable Inertia server-side rendering in the search tests because a local SSR bundle triggers an extra HTTP request that obscures the Open Library request count.
 - Extract query construction and result sorting into `BookSearch` so PHPUnit can test them without starting Laravel. Keep validation, HTTP encoding and Inertia assertions in the feature tests.
 
+##### Phase 1 test coverage decision log
+
+- Compare Git's changed lines under `app/` with PHPUnit's Clover statement counts. Run the target commit's suite in a temporary export to keep the reported line numbers aligned with its code, even when the working tree differs.
+- Reuse installed packages when the Composer files match. This avoids dependency downloads and keeps the check usable offline. Skip the optional threshold when there are no changed executable lines.
+
 ### Phase 2: Version Upgrades
 
 #### Phase 2 Tickets
