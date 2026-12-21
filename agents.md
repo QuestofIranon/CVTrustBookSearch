@@ -45,6 +45,8 @@
 ## Testing and Quality Assurance
 
 - tests should never hit real infrastructure, use appropriate mocking
+- unit tests are required
+- feature tests are required under `tests/Feature` and should be separated into sub directories based on the feature they are covering
 
 ### Testing Strategy
 

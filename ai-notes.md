@@ -12,3 +12,7 @@
 - It suggests due to time restrictions I should skip over the upgrades for now despite my original higher prioritization
   - decided to move upgrades until after the initial search books by feature title was completed
 - Most of my plan document was written by hand, I preferred to have better understanding of what is going on before handing off work to codex
+
+## Book 1
+
+- I added additional testing requirements to agents.md since unit tests were not being produced.

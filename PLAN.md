@@ -120,6 +120,8 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 
 ### Phase 2: Version Upgrades
 
+The goal of phase 2 is to update the core framework versions to meet compliance. It has been moved to after phase 1 for the sake of time. In the real world this would also provide additional time to clear up the unknowns like if they need to undergo security review.
+
 #### Phase 2 Tickets
 
 | Ticket | Title | Status | Notes |
@@ -129,6 +131,8 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | **BOOK-18** | Upgrade Laravel | To do | infra asked |
 
 ### Phase 3: Search expand
+
+Phase 3 is to expand to the additional features requested to complete the project, I would also recommend allocating some time for fixing up any additional issues found by QA or reported by users and stakeholders after phase 1.
 
 ### Phase 3 tickets
 

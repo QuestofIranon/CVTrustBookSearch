@@ -110,7 +110,7 @@ After [installing dependencies](#install-project-dependencies), run the commands
 
 | When to run | Command |
 | --- | --- |
-| Check isolated logic in `tests/Unit` | `docker compose exec -T web-server php artisan test --testsuite=Unit` |
+| Check isolated logic in `tests/Unit` | `docker compose exec -T web-server php artisan test --testsuite=Unit --coverage-text` |
 | Check Laravel routes and responses in `tests/Feature` | `docker compose exec -T web-server php artisan test --testsuite=Feature` |
 | Run only the book search tests across both suites | `docker compose exec -T web-server php artisan test --filter=BookSearchTest` |
 | Run both suites before opening a pull request | `docker compose exec -T web-server php artisan test` |
