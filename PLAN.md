@@ -1,0 +1,112 @@
+# Plan
+
+## Pre-Plan
+
+### setup notes
+
+- I noticed that setting up the docker compose setup requires running commands directly, it's possible this could be automated further but not high priority to look into right away
+
+### handoff notes
+Some notes I took from the preplan
+
+- Marcus noted that Jordan found some titles give back the wrong books
+- `fields` are limited to title and work key currently
+- rate limit hit during the demo
+- Node, laravel, and inertia are behind, Marcus was going to wait until launch to upgrade
+  - compliance mentioned third party scripts need to be security reviewed, have the updated versions of these been reviewed?
+  - Devon (infra) asked us to move off of it, does that mean they are approved?
+
+## Tickets
+
+I have sorted the tickets in my estimated priority order and created tickets to fill in for additional requirements I identified from the hand  
+off paper. Since it was in progress, I have decided to prioritize validating Marcus's ticket. I also identified that infra has been requesting  
+that we upgrade Node, Intertia, and Laravel. I think it's best to do this at an early stage before knocking out more critical feature work to avoid  
+adding technical debt.
+
+### assumptions
+
+- test coverage is a completion criteria for each ticket
+- UI focused tickets will have both desktop and phone usage as completion criteria
+
+### Prioritized Tickets
+
+This is my initial prioritization of tickets, I broke them down and any changes will be made in their phases below
+
+| Ticket | Title | Status | Notes |
+| -------- | ------- | -------- | ------- |
+| BOOK-1 | Search books by title | To do | Marcus's controller, add regression tests covering: dune — existing successful search; Pride & Prejudice — reported incorrect results; Titles containing special characters. |
+| **BOOK-16** | Setup the proper User-Agent with an app name and contact email for open library | To do | Open Library request |  
+| BOOK-2 | Results list, top 10 | In progress | |
+| BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
+| BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
+| **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
+| BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
+| **BOOK-22** | Persist search state in the URL | To do | Refreshing or sharing the link should restore the search terms, filters, sort order and page. |
+| **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
+| **BOOK-24** | Display empty search results | To do | Show a "No results found" message when a search returns no books. |
+| **BOOK-25** | Prevent stale search results | To do | When a user changes a search quickly, earlier responses must never overwrite the latest results. |
+| BOOK-13 | Upgrade Node | To do | infra asked |
+| **BOOK-17** | Upgrade Inertia | To do | infra asked |  
+| **BOOK-18** | Upgrade Laravel | To do | infra asked |
+| BOOK-14 | Look up books by writer | To do | Users are actively requesting this feature, exists on Marcus's controller, needs field on the page. Should be able to search by author without supplying a title and filtering a title search by author. |
+| BOOK-6 | Subject search | To do | Users are actively requesting this feature |
+| BOOK-3 | Expand book to show details | To do | see kickoff notes |
+| BOOK-7 | Publish year range | To do | "books from the 90s", use first published year |
+| BOOK-8 | Language filter | To do | ~~waiting on Priya~~, mvp: english / spanish/ french |  
+| BOOK-9 | Pagination | To do | |
+| BOOK-10 | Sort options | To do | default to newest first (per message from Priya), alphabetical is not necessary |
+
+### Won't do right now
+
+| Ticket | Title | Status | Notes |
+| -------- | ------- | -------- | ------- |
+| BOOK-11 | Favorites / reading list | backlog | punted to v2 (Priya) |
+| **BOOK-21** | Accessibility Standards Audit | blocked | I would prioritize this higher but the accessibility rules are an unknown at the moment |
+| **BOOK-20** | Update Cookie Banner | blocked | pull the latest from the shared drive - no access to shared drive |
+| BOOK-5 | Filter by author | closed | Duplicate of BOOK-14 based on implementation details |
+
+- bolded numbers indicate new tickets created by me or the AI
+
+## Phases
+
+### Phase 1: MVP - Search by Book Title
+
+#### Phase 1 Tickets
+
+| Ticket | Title | Status | Notes |
+| -------- | ------- | -------- | ------- |
+| BOOK-1 | Search books by title | To do | Marcus's controller, add regression tests covering: dune — existing successful search; Pride & Prejudice — reported incorrect results; Titles containing special characters. |
+| **BOOK-16** | Setup the proper User-Agent with an app name and contact email for open library | To do | Open Library request |  
+| BOOK-2 | Results list, top 10 | In progress | |
+| BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
+| BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
+| **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
+| BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
+| **BOOK-22** | Persist search state in the URL | To do | Refreshing or sharing the link should restore the search terms, filters, sort order and page. |
+| **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
+| **BOOK-24** | Display empty search results | To do | Show a "No results found" message when a search returns no books. |
+| **BOOK-25** | Prevent stale search results | To do | When a user changes a search quickly, earlier responses must never overwrite the latest results. |
+
+### Phase 2: Version Upgrades
+
+#### Phase 2 Tickets
+
+| Ticket | Title | Status | Notes |
+| -------- | ------- | -------- | ------- |
+| BOOK-13 | Upgrade Node | To do | infra asked |
+| **BOOK-17** | Upgrade Inertia | To do | infra asked |  
+| **BOOK-18** | Upgrade Laravel | To do | infra asked |
+
+### Phase 3: Search expand
+
+### Phase 3 tickets
+
+| Ticket | Title | Status | Notes |
+| -------- | ------- | -------- | ------- |
+| BOOK-14 | Look up books by writer | To do | Users are actively requesting this feature, exists on Marcus's controller, needs field on the page. Should be able to search by author without supplying a title and filtering a title search by author. |
+| BOOK-6 | Subject search | To do | Users are actively requesting this feature |
+| BOOK-3 | Expand book to show details | To do | see kickoff notes |
+| BOOK-7 | Publish year range | To do | "books from the 90s", use first published year |
+| BOOK-8 | Language filter | To do | ~~waiting on Priya~~, mvp: english / spanish/ french |  
+| BOOK-9 | Pagination | To do | |
+| BOOK-10 | Sort options | To do | default to newest first (per message from Priya), alphabetical is not necessary |
