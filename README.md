@@ -154,3 +154,11 @@ The terminal shows covered and total lines per file, uncovered line numbers, and
 [PR coverage](.github/workflows/coverage.yml) runs when a pull request opens, reopens or receives new commits. It compares the PR head with the merge base of its target branch. Vitest must pass. When PHP lines under `app/` change, PHPUnit must also pass and tests must cover at least **80%** of the changed executable lines across all files. With no executable lines to measure, the percentage check is skipped.
 
 Open **Vitest and PHP diff coverage (80%)** in the PR's checks to see test failures and uncovered lines. To reproduce the check locally, use the `--min=80` command above with the PR's target branch.
+
+##### Laravel Vite plugin override
+
+The [coverage workflow](.github/workflows/coverage.yml) sets `LARAVEL_BYPASS_ENV_CHECK=1` only for the step that runs `scripts/diff-coverage.php` and its child processes. Vitest starts Vite internally, and the Laravel Vite plugin otherwise blocks startup when GitHub Actions sets `CI`.
+
+The [plugin's environment check](https://github.com/laravel/vite-plugin/blob/v1.1.0/src/index.ts#L244-L260) also guards against starting the Vite development server on Vapor, Forge and Envoyer. **The override skips all four checks.** Keep it out of shared `.env` files, job-wide settings and deployment steps. The coverage step runs `vitest run` and should never start a standalone development server.
+
+When upgrading Vitest or the Laravel Vite plugin, remove the override on a branch and rerun the PR check. Leave it removed if the frontend tests run and pass in CI.
