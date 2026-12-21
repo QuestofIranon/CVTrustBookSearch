@@ -82,7 +82,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 
 | Ticket | Title | Status | Notes |
 | -------- | ------- | -------- | ------- |
-| BOOK-1 | Search books by title | In progress | Fix title encoding and request book details. See the BOOK-1 plan below. |
+| BOOK-1 | Search books by title | Done | Fixed title encoding and requested book details. See the BOOK-1 plan below. |
 | **BOOK-16** | Setup the proper User-Agent with an app name and contact email for open library | To do | Open Library request |  
 | BOOK-2 | Results list, top 10 | In progress | |
 | BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
@@ -107,6 +107,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 - Concatenating raw titles into the URL splits `Pride & Prejudice` at the ampersand. Let Laravel encode the query once and leave title matching to Open Library.
 - Request the five optional details now so BOOK-3 can use them without another search. Keep author names and first sentences as arrays and the cover ID for a future thumbnail. Books without details still appear in the list.
 - Keep the current ten results and alphabetical order until BOOK-2 and BOOK-10 resolve the result count and sorting. Preserve author searches for BOOK-14. Leave the visible UI, User-Agent, rate limiting and other QA work to their existing tickets.
+- Disable Inertia server-side rendering in the search tests because a local SSR bundle triggers an extra HTTP request that obscures the Open Library request count.
 
 ### Phase 2: Version Upgrades
 
