@@ -18,10 +18,25 @@ function commitId(string $ref): string
     return trim(gitOutput('rev-parse', '--verify', '--end-of-options', $ref.'^{commit}'));
 }
 
-function revisionCoverage(string $commit, string $dir): SimpleXMLElement
+function runFrontendTests(string $dir): void
 {
-    gitOutput('archive', '--format=zip', "--output=$dir/source.zip", $commit);
-    (new Process(['unzip', '-q', 'source.zip'], $dir))->mustRun();
+    $packages = static fn (string $path) => json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR)['packages'];
+    if (file_get_contents('package.json') !== file_get_contents("$dir/package.json") ||
+        $packages('package-lock.json') !== $packages("$dir/package-lock.json")) {
+        throw new RuntimeException('The revision has different npm dependencies. Use a checkout with matching dependencies.');
+    }
+    if (! is_file('node_modules/.bin/vitest')) {
+        throw new RuntimeException('Install npm dependencies before running the frontend tests.');
+    }
+
+    symlink(realpath('node_modules'), "$dir/node_modules");
+    $tests = new Process(['npm', 'test', '--', 'resources/js/Tests', '--no-cache'], $dir);
+    $tests->setTimeout(null)->mustRun();
+    echo $tests->getOutput();
+}
+
+function revisionCoverage(string $dir): SimpleXMLElement
+{
     foreach (['composer.json', 'composer.lock'] as $file) {
         if (file_get_contents($file) !== file_get_contents("$dir/$file")) {
             throw new RuntimeException("The revision has a different $file. Use a checkout with matching dependencies.");
@@ -72,20 +87,24 @@ function runDiffCoverage(array $argv): int
         '--inter-hunk-context=0', '--find-renames', '--', 'app/*.php',
     ]));
     $changed = DiffCoverage::changedLines($patch);
-    if (! $changed) {
-        echo "No changed PHP lines in app/.\n";
-
-        return 0;
-    }
-
     $dir = sys_get_temp_dir().'/diff-coverage-'.bin2hex(random_bytes(12));
     if (! mkdir($dir, 0700)) {
         throw new RuntimeException('Cannot create temporary test directory.');
     }
     try {
-        echo "Running PHPUnit for $revision (".substr($target, 0, 8).")...\n";
+        echo "Validating $revision (".substr($target, 0, 8).")...\n";
+        gitOutput('archive', '--format=zip', "--output=$dir/source.zip", $target);
+        (new Process(['unzip', '-q', 'source.zip'], $dir))->mustRun();
+        runFrontendTests($dir);
+        if (! $changed) {
+            echo "No changed PHP lines in app/.\n";
 
-        return DiffCoverage::report($changed, revisionCoverage($target, $dir), $dir, (float) $match[1]);
+            return 0;
+        }
+
+        echo "Running PHPUnit for changed PHP lines...\n";
+
+        return DiffCoverage::report($changed, revisionCoverage($dir), $dir, (float) $match[1]);
     } finally {
         (new Filesystem)->deleteDirectory($dir);
     }
