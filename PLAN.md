@@ -75,7 +75,7 @@ This is my initial prioritization of tickets, I broke them down and any changes 
 
 | Ticket | Title | Status | Notes |
 | -------- | ------- | -------- | ------- |
-| BOOK-1 | Search books by title | To do | Marcus's controller, add regression tests covering: dune — existing successful search; Pride & Prejudice — reported incorrect results; Titles containing special characters. |
+| BOOK-1 | Search books by title | In progress | Fix title encoding and request book details. See the BOOK-1 plan below. |
 | **BOOK-16** | Setup the proper User-Agent with an app name and contact email for open library | To do | Open Library request |  
 | BOOK-2 | Results list, top 10 | In progress | |
 | BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
@@ -86,6 +86,20 @@ This is my initial prioritization of tickets, I broke them down and any changes 
 | **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
 | **BOOK-24** | Display empty search results | To do | Show a "No results found" message when a search returns no books. |
 | **BOOK-25** | Prevent stale search results | To do | When a user changes a search quickly, earlier responses must never overwrite the latest results. |
+
+#### BOOK-1 plan
+
+1. Reproduce the title bug with data-driven Laravel feature tests. Fake Open Library and block stray HTTP requests.
+2. Validate optional title and author strings on `POST /books`. Send nonblank inputs as query parameters in a single search request. Skip the call when both are blank.
+3. Request `title`, `key`, `first_publish_year`, `number_of_pages_median`, `author_name`, `first_sentence` and `cover_i`. Pass the results through Inertia and update the Vue prop types.
+4. Verify the decoded query, requested fields and request count for `dune`, `Pride & Prejudice`, `C++ Primer`, `100% Effective`, `Fahrenheit #451` and `Les Misérables`. Cover author-only and combined searches, blank and invalid input, complete and missing metadata, and no matches.
+5. Run the PHP suite, Pint, ESLint and TypeScript checks before marking the ticket done.
+
+##### BOOK-1 decision log
+
+- Concatenating raw titles into the URL splits `Pride & Prejudice` at the ampersand. Let Laravel encode the query once and leave title matching to Open Library.
+- Request the five optional details now so BOOK-3 can use them without another search. Keep author names and first sentences as arrays and the cover ID for a future thumbnail. Books without details still appear in the list.
+- Keep the current ten results and alphabetical order until BOOK-2 and BOOK-10 resolve the result count and sorting. Preserve author searches for BOOK-14. Leave the visible UI, User-Agent, rate limiting and other QA work to their existing tickets.
 
 ### Phase 2: Version Upgrades
 
