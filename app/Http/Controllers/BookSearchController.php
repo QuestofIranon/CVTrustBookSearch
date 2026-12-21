@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\BookSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class BookSearchController extends Controller
@@ -26,7 +27,24 @@ class BookSearchController extends Controller
         $books = [];
 
         if ($search) {
-            $response = Http::get('https://openlibrary.org/search.json', $search);
+            $userAgent = BookSearch::userAgent(
+                config('services.open_library.app_name'),
+                config('services.open_library.contact_email')
+            );
+
+            if ($userAgent === null) {
+                Log::warning(
+                    'Open Library application name or contact email is missing or invalid. '
+                    .'Sending request without a User-Agent header.'
+                );
+
+                // Guzzle adds its own User-Agent when none is configured.
+                $client = Http::withRequestMiddleware(fn ($request) => $request->withoutHeader('User-Agent'));
+            } else {
+                $client = Http::withUserAgent($userAgent);
+            }
+
+            $response = $client->get('https://openlibrary.org/search.json', $search);
 
             if ($response->successful()) {
                 $books = BookSearch::sortedBooks($response->json('docs'));

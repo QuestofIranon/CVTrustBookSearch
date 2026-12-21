@@ -14,6 +14,11 @@ return [
     |
     */
 
+    'open_library' => [
+        'app_name' => env('OPEN_LIBRARY_APP_NAME'),
+        'contact_email' => env('OPEN_LIBRARY_CONTACT_EMAIL'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
