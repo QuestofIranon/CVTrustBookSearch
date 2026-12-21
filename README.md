@@ -148,3 +148,9 @@ For a PR, fetch the latest base branch first with `git fetch origin main`. Repla
 The script runs the target revision in a temporary directory, leaving your checkout and uncommitted edits alone. It reuses installed npm and Composer packages and the built Vite manifest. If dependency checks fail, use a checkout with matching dependencies.
 
 The terminal shows covered and total lines per file, uncovered line numbers, and the combined percentage. Only added or modified executable lines under `app/` count. Deleted lines, comments and test files are excluded. Exit status is `0` on success or no applicable lines, `1` below the optional minimum, and `2` for a failed run, including failing tests.
+
+#### GitHub Actions coverage check
+
+[PR coverage](.github/workflows/coverage.yml) runs when a pull request opens, reopens or receives new commits. It compares the PR head with the merge base of its target branch. Vitest must pass. When PHP lines under `app/` change, PHPUnit must also pass and tests must cover at least **80%** of the changed executable lines across all files. With no executable lines to measure, the percentage check is skipped.
+
+Open **Vitest and PHP diff coverage (80%)** in the PR's checks to see test failures and uncovered lines. To reproduce the check locally, use the `--min=80` command above with the PR's target branch.
