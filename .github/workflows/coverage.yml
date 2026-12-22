@@ -56,6 +56,12 @@ jobs:
       - name: Test the coverage script
         run: vendor/bin/phpunit --filter DiffCoverageTest
 
+      - name: Run search unit and feature tests
+        run: |
+          export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+          vendor/bin/phpunit --fail-on-empty-test-suite tests/Unit/BookSearchTest.php
+          vendor/bin/phpunit --fail-on-empty-test-suite tests/Feature/BookSearch
+
       - name: Check changed PHP lines
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
