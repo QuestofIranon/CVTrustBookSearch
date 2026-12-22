@@ -6,8 +6,38 @@ permissions:
   contents: read
 
 jobs:
+  frontend:
+    name: Frontend validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install locked dependencies including Ziggy types
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts
+          npm ci --legacy-peer-deps --no-audit
+
+      - name: Run Vitest
+        env:
+          # The Laravel plugin otherwise blocks Vite startup in CI.
+          LARAVEL_BYPASS_ENV_CHECK: '1'
+        run: npm test -- resources/js/Tests --no-cache
+
+      - name: Check Vue and TypeScript
+        run: npm run type-check -- --noEmit
+
+      - name: Lint changed frontend files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/lint-changed.sh "$BASE_SHA"
+
   coverage:
-    name: Vitest and PHP diff coverage (80%)
+    name: PHP diff coverage (80%)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -23,10 +53,11 @@ jobs:
           npm ci --legacy-peer-deps --no-audit
           npm run build-container
 
-      - name: Run frontend tests and check changed PHP lines
+      - name: Test the coverage script
+        run: vendor/bin/phpunit --filter DiffCoverageTest
+
+      - name: Check changed PHP lines
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          # Vitest starts Vite internally, which the Laravel plugin blocks in CI.
-          LARAVEL_BYPASS_ENV_CHECK: '1'
           XDEBUG_MODE: coverage
-        run: php scripts/diff-coverage.php "${BASE_SHA}...HEAD" --min=80
+        run: php scripts/diff-coverage.php "${BASE_SHA}...HEAD" --min=80 --php-only

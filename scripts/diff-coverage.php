@@ -72,11 +72,15 @@ function revisionCoverage(string $dir): SimpleXMLElement
 
 function runDiffCoverage(array $argv): int
 {
+    $phpOnly = end($argv) === '--php-only';
+    if ($phpOnly) {
+        array_pop($argv);
+    }
     $revision = $argv[1] ?? 'HEAD';
     $refs = explode('...', $revision);
     if (count($argv) > 3 || count($refs) > 2 || in_array('', $refs, true) || str_starts_with($revision, '-') ||
         ! preg_match('/^--min=(\d+(?:\.\d+)?)$/D', $argv[2] ?? '--min=0', $match) || $match[1] > 100) {
-        throw new InvalidArgumentException('Usage: php scripts/diff-coverage.php [commit|base...target] [--min=percent]');
+        throw new InvalidArgumentException('Usage: php scripts/diff-coverage.php [commit|base...target] [--min=percent] [--php-only]');
     }
     $target = commitId(end($refs));
     $args = count($refs) === 1
@@ -95,7 +99,9 @@ function runDiffCoverage(array $argv): int
         echo "Validating $revision (".substr($target, 0, 8).")...\n";
         gitOutput('archive', '--format=zip', "--output=$dir/source.zip", $target);
         (new Process(['unzip', '-q', 'source.zip'], $dir))->mustRun();
-        runFrontendTests($dir);
+        if (! $phpOnly) {
+            runFrontendTests($dir);
+        }
         if (! $changed) {
             echo "No changed PHP lines in app/.\n";
 
