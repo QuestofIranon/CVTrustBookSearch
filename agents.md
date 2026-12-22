@@ -41,6 +41,7 @@
 - Pull requests should include the ticket(s) in the name like [book-1]
 - Pull requests should list all changes made
 - Commit history must be preserved, never squash commits
+- when there are UI changes, include screen shots of the changes in the pull request for both mobile and desktop view
 
 ## Testing and Quality Assurance
 
