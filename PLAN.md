@@ -84,7 +84,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | -------- | ------- | -------- | ------- |
 | BOOK-1 | Search books by title | Done | Fixed title encoding and requested book details. See the BOOK-1 plan below. |
 | **BOOK-16** | Identify Open Library search requests | Done | Send the configured app name and contact email when both are valid. Otherwise omit the header and warn once per search. |
-| BOOK-2 | Results list, top 10 | In progress | |
+| BOOK-2 | Results list, top 10 | Done | Request the ten newest works by first publication year and preserve Open Library order. |
 | BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
 | BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
 | **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
@@ -159,6 +159,11 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 | T10 | A work without a publication year keeps its position. | Unit |
 | T11 | Extra input cannot override the sort. | Unit |
 | T12 | Empty or missing documents produce an empty list. | Unit |
+
+##### BOOK-2 validation
+
+- PHPUnit passed 85 tests with 402 assertions. Vitest passed 9 tests. Pint, ESLint and TypeScript passed. All four changed executable PHP lines were covered (100%, minimum 80%).
+- Checked the built Vue page in headless Edge at 390 × 844 and 1280 × 800 with synthetic results. Both layouts showed ten rows in order, displayed duplicate titles separately and wrapped the long title. No live Open Library requests were made.
 
 ### Phase 2: Version Upgrades
 
