@@ -119,9 +119,13 @@ The app is served on port 80 by default. If that port is already in use, set `AP
 
 Search displays up to 10 works, newest first by first publication year. Open Library applies `sort=new` before limiting results. Works with the same year or no year keep their Open Library order.
 
-#### Run PHP Tests
+Each result shows the title, the first author and a count of additional authors, and the first publication year when available. The browser loads thumbnails from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) without sending a referrer. A book icon appears if the cover is missing or fails to load.
 
-After [installing dependencies](#install-project-dependencies), run the commands below from the project root with `web-server` running (`docker compose up -d web-server`). Before running the full feature suite for the first time, build the frontend with `docker compose run --rm web-server npm run build` so Laravel can load the Vite manifest.
+### Developer testing
+
+After [installing dependencies](#install-project-dependencies), run the commands below from the project root. Start the container with `docker compose up -d web-server`. Build the frontend with `docker compose exec -T web-server npm run build` before the full PHP feature suite. Composer provides Ziggy's types, so install both Composer and npm dependencies even for frontend work.
+
+#### Run PHP Tests
 
 | When to run | Command |
 | --- | --- |
@@ -134,15 +138,42 @@ After [installing dependencies](#install-project-dependencies), run the commands
 
 #### Run frontend tests
 
-Run Vitest against the working tree, including uncommitted changes, from the project root.
+Vitest runs against the working tree, including uncommitted edits. The component and page tests render synthetic books without downloading covers or contacting Open Library.
 
 ```sh
+# Run every frontend test
 docker compose exec -T web-server npm test -- resources/js/Tests
+
+# Run just the book component or its integration with the search page
+docker compose exec -T web-server npm test -- resources/js/Tests/BookResult.test.ts
+docker compose exec -T web-server npm test -- resources/js/Tests/BookSearch.test.ts
+
+# Filter by test name. Unmatched tests appear as skipped.
+docker compose exec -T web-server npm test -- -t "author"
+
+# Rerun tests while editing. Press q to quit.
+docker compose exec web-server npm run test-watch
 ```
+
+#### Check frontend types and formatting
+
+```sh
+# Type-check the project, including Vue templates
+docker compose exec -T web-server npm run type-check -- --noEmit
+
+# Check a component or the tests, including uncommitted changes
+docker compose exec -T web-server node_modules/.bin/eslint resources/js/Components/BookResult.vue --max-warnings 0
+docker compose exec -T web-server node_modules/.bin/eslint resources/js/Tests --max-warnings 0
+
+# Lint the frontend files changed by this branch since it diverged from origin/main
+docker compose exec -T web-server bash scripts/lint-changed.sh origin/main
+```
+
+The last command selects added, modified or renamed `.js`, `.ts` and `.vue` files under `resources/js/` from the committed diff and checks their working-tree contents. It skips deleted files and exits successfully if no files match. Run it from a clean checkout to reproduce CI exactly. ESLint fails on warnings as well as errors. The separate `npm run lint` command automatically edits files across the frontend.
 
 #### Check coverage of changed PHP lines
 
-With `web-server` running, run one of these commands from the project root. Use only trusted revisions. The script runs the selected revision's Vitest tests under `resources/js/Tests` first, even when no PHP lines changed. If they pass and there are changed PHP lines, it runs PHPUnit. The coverage percentage and `--min` apply only to PHP.
+Use only trusted revisions. By default the script runs the selected revision's Vitest tests first, even when no PHP lines changed. If they pass and there are changed PHP lines, it runs PHPUnit. Append `--php-only` to skip Vitest. The coverage percentage and `--min` apply only to PHP.
 
 ```sh
 # Latest commit compared with its first parent
@@ -156,6 +187,9 @@ docker compose exec -T web-server php scripts/diff-coverage.php origin/main...HE
 
 # Fail if fewer than 80% of the changed executable lines were covered
 docker compose exec -T web-server php scripts/diff-coverage.php origin/main...HEAD --min=80
+
+# Run just the PHP coverage check used by CI
+docker compose exec -T web-server php scripts/diff-coverage.php origin/main...HEAD --min=80 --php-only
 ```
 
 For a PR, fetch the latest base branch first with `git fetch origin main`. Replace `origin/main` if the PR targets another branch. Both revisions and their common ancestor must be available locally.
@@ -164,16 +198,21 @@ The script runs the target revision in a temporary directory, leaving your check
 
 The terminal shows covered and total lines per file, uncovered line numbers, and the combined percentage. Only added or modified executable lines under `app/` count. Deleted lines, comments and test files are excluded. Exit status is `0` on success or no applicable lines, `1` below the optional minimum, and `2` for a failed run, including failing tests.
 
-#### GitHub Actions coverage check
+#### Reproduce GitHub Actions checks
 
-[PR coverage](.github/workflows/coverage.yml) runs when a pull request opens, reopens or receives new commits. It compares the PR head with the merge base of its target branch. Vitest must pass. When PHP lines under `app/` change, PHPUnit must also pass and tests must cover at least **80%** of the changed executable lines across all files. With no executable lines to measure, the percentage check is skipped.
+The [PR workflow](.github/workflows/coverage.yml) runs two independent jobs on each pull request. Fetch the target branch first and use the same base for both jobs.
 
-Open **Vitest and PHP diff coverage (80%)** in the PR's checks to see test failures and uncovered lines. To reproduce the check locally, use the `--min=80` command above with the PR's target branch.
+| Check | Run locally | If it fails |
+| --- | --- | --- |
+| **Frontend validation** | Run all frontend tests, the project type check and the changed-file lint command above. | Compare expected and received values in Vitest. For type or lint errors, open the reported file and line. Check Composer dependencies if Ziggy types are missing. |
+| **PHP diff coverage (80%)** | Run `docker compose exec -T web-server vendor/bin/phpunit --filter DiffCoverageTest`, then the `--min=80 --php-only` command above. | Check the script tests and PHPUnit output, then add tests for the listed uncovered lines. The threshold is inclusive and skipped when no executable PHP lines changed. |
+
+Frontend validation checks behavior, types and lint rules. JavaScript coverage percentages are deferred until a coverage provider is approved.
 
 ##### Laravel Vite plugin override
 
-The [coverage workflow](.github/workflows/coverage.yml) sets `LARAVEL_BYPASS_ENV_CHECK=1` only for the step that runs `scripts/diff-coverage.php` and its child processes. Vitest starts Vite internally, and the Laravel Vite plugin otherwise blocks startup when GitHub Actions sets `CI`.
+The [coverage workflow](.github/workflows/coverage.yml) sets `LARAVEL_BYPASS_ENV_CHECK=1` only for the **Run Vitest** step in frontend validation. Vitest starts Vite internally, and the Laravel Vite plugin otherwise blocks startup when GitHub Actions sets `CI`.
 
-The [plugin's environment check](https://github.com/laravel/vite-plugin/blob/v1.1.0/src/index.ts#L244-L260) also guards against starting the Vite development server on Vapor, Forge and Envoyer. **The override skips all four checks.** Keep it out of shared `.env` files, job-wide settings and deployment steps. The coverage step runs `vitest run` and should never start a standalone development server.
+The [plugin's environment check](https://github.com/laravel/vite-plugin/blob/v1.1.0/src/index.ts#L244-L260) also guards against starting the Vite development server on Vapor, Forge and Envoyer. **The override skips all four checks.** Keep it out of shared `.env` files, job-wide settings and deployment steps. The test step runs `vitest run` and should never start a standalone development server.
 
 When upgrading Vitest or the Laravel Vite plugin, remove the override on a branch and rerun the PR check. Leave it removed if the frontend tests run and pass in CI.
