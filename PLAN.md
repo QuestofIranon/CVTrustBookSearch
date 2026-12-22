@@ -86,7 +86,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | **BOOK-16** | Identify Open Library search requests | Done | Send the configured app name and contact email when both are valid. Otherwise omit the header and warn once per search. |
 | BOOK-2 | Results list, top 10 | Done | Request the ten newest works by first publication year and preserve Open Library order. |
 | BOOK-4 | Book result component | Done | Reusable cover, title, author and first publication year summary. Separate frontend CI checks. |
-| BOOK-15 | Tests for search | In progress | Audit search coverage and run the mocked search suites on every PR. |
+| BOOK-15 | Tests for search | Done | Both search PHP files reached 100% line coverage. Run the mocked search suites on every PR. |
 | **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
 | BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
 | **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
@@ -229,6 +229,18 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 | Refresh and sharing | GET starts empty. BOOK-22 owns URL persistence. |
 | Phone layout | BOOK-4 checked phone and desktop layouts and failed-cover recovery in a browser. |
 | Malformed responses | A string in `docs` caused a PHP type error. Null works and malformed author names broke Vue rendering. See BOOK-27. |
+
+##### BOOK-15 validation
+
+| Search suite | Tests | Helper lines | Controller lines |
+| --- | ---: | ---: | ---: |
+| Unit | 38 | 16/16 | Outside unit scope |
+| Feature | 35 | 16/16 | 28/28 |
+| Combined | 73 | 16/16 | 28/28 |
+
+- [Reproduce the audit](README.md#audit-search-coverage). Feature tests alone and the combined suite each covered 44/44 executable PHP search lines. The initial GET test covered the four previously missed lines.
+- All 28 Vue search and result tests passed. The full suites passed 111 PHP tests (631 assertions) and 29 frontend tests. Pint, ESLint and type checking passed. An intentionally empty PHPUnit selection failed as required.
+- In an isolated browser with a fake endpoint, submitting `Pride & Prejudice` preserved the title and disabled the button until completion. A subsequent empty search cleared the list. This check did not measure live relevance or reproduce overlapping responses.
 
 ### Phase 2: Version Upgrades
 

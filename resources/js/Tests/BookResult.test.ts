@@ -33,6 +33,7 @@ test('shows the summary and a small lazy cover without expanded details', async 
 test.each([
     [['Ada'], 'Ada'],
     [['Ada', 'Bob'], 'Ada and 1 more'],
+    [[' ', 'Ada', '', 'Bob', '  '], 'Ada and 1 more'],
     [['Ada', 'Bob', 'Cleo', 'Dan', 'Eva'], 'Ada and 4 more'],
 ] as const)('formats author names %j', async (names, expected) => {
     const html = await renderBook({ author_name: [...names] });

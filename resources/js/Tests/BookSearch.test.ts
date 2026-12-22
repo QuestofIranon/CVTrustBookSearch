@@ -3,14 +3,40 @@ import { renderToString } from '@vue/server-renderer';
 import { expect, test, vi } from 'vitest';
 import { createSSRApp } from 'vue';
 
+const useForm = vi.hoisted(() =>
+    vi.fn((data: { title: string }) => ({ ...data, processing: false })),
+);
+
 vi.mock('@inertiajs/vue3', () => ({
     Head: () => null,
-    useForm: (data: { title: string }) => data,
+    useForm,
 }));
+
+test('opens with a blank search field and no results', async () => {
+    const html = await renderToString(
+        createSSRApp(BookSearch, { title: '', books: [] }),
+    );
+    expect(html).toMatch(/<input\b[^>]*\svalue(?:="")?[\s>]/);
+    expect(html).not.toMatch(/<li\b/);
+});
+
+test.each([true, false])(
+    'sets the search button disabled state when processing is %s',
+    async (processing) => {
+        useForm.mockReturnValueOnce({ title: 'Dune', processing });
+        const html = await renderToString(
+            createSSRApp(BookSearch, { title: 'Dune', books: [] }),
+        );
+        const button = html.match(/<button\b[^>]*>/)?.[0];
+        expect(button).toBeDefined();
+        expect(button?.includes('disabled')).toBe(processing);
+    },
+);
 
 test.each([
     ['Dune', 'Dune'],
     ['Pride & Prejudice', 'Pride &amp; Prejudice'],
+    ['<Book> "A"', '&lt;Book&gt; &quot;A&quot;'],
     ['Les Misérables', 'Les Misérables'],
 ])('renders %s in the search field and results', async (title, escaped) => {
     const page = createSSRApp(BookSearch, {
