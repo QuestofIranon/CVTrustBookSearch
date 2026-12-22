@@ -44,10 +44,10 @@ This is my initial prioritization of tickets, I broke them down and any changes 
 | BOOK-2 | Results list, top 10 | In progress | |
 | BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
 | BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
-| **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
+| **BOOK-19** | Investigate rate limits | Done | Reduce avoidable requests and retry HTTP 429 within the [BOOK-19 limits](PLAN_book-19.md). BOOK-23 owns generic failure messages. |
 | BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
 | **BOOK-22** | Persist search state in the URL | To do | Refreshing or sharing the link should restore the search terms, filters, sort order and page. |
-| **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
+| **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a generic search error on outages, timeouts or unresolved HTTP 429 responses. Keep provider details private. |
 | **BOOK-24** | Display empty search results | To do | Show a "No results found" message when a search returns no books. |
 | **BOOK-25** | Prevent stale search results | To do | When a user changes a search quickly, earlier responses must never overwrite the latest results. |
 | BOOK-13 | Upgrade Node | To do | infra asked |
@@ -87,9 +87,9 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | BOOK-2 | Results list, top 10 | Done | Request the ten newest works by first publication year and preserve Open Library order. |
 | BOOK-4 | Book result component | Done | Reusable cover, title, author and first publication year summary. Separate frontend CI checks. |
 | BOOK-15 | Tests for search | Done | Both search PHP files reached 100% line coverage. Run the mocked search suites on every PR. |
-| **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
+| **BOOK-19** | Investigate rate limits | Done | [Cache title searches for three hours and retry HTTP 429](PLAN_book-19.md) with at most three attempts and 3 seconds of cumulative waiting per search. Reject author filters until BOOK-14. BOOK-23 owns generic failure messages. |
 | BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
-| **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
+| **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a generic search error on outages, timeouts or unresolved HTTP 429 responses. Keep provider details private. |
 | **BOOK-24** | Display empty search results | To do | Show a "No results found" message when a search returns no books. |
 | **BOOK-25** | Prevent stale search results | To do | When a user changes a search quickly, earlier responses must never overwrite the latest results. |
 
@@ -223,7 +223,7 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 | Handoff issue | Finding and owner |
 | --- | --- |
 | Wrong title results | BOOK-1 fixed encoding. Mocked regressions verify the application contract. Open Library controls live relevance. |
-| Rate limits and slow searches | A mocked 429 looks like no matches. BOOK-19 owns rate-limit feedback and BOOK-12 owns performance. |
+| Rate limits and slow searches | A mocked 429 looks like no matches. BOOK-19 owns caching and retries, BOOK-23 owns generic error feedback and BOOK-12 owns performance. |
 | Outages | A mocked 503 looks empty and a connection failure raises an exception. BOOK-23 owns timeout and outage handling, including safe logging. |
 | Empty or stale results | The list clears without a message (BOOK-24). Out-of-order responses remain unverified (BOOK-25). |
 | Refresh and sharing | GET starts empty. BOOK-22 owns URL persistence. |
@@ -262,7 +262,7 @@ Phase 3 is to expand to the additional features requested to complete the projec
 
 | Ticket | Title | Status | Notes |
 | -------- | ------- | -------- | ------- |
-| BOOK-14 | Look up books by writer | To do | Users are actively requesting this feature, exists on Marcus's controller, needs field on the page. Should be able to search by author without supplying a title and filtering a title search by author. |
+| BOOK-14 | Look up books by writer | To do | Add the author field, restore author-only and combined title/author searches on `POST /books` after BOOK-19 and include the author in the [hashed search criteria](PLAN_book-19.md#build-the-cache-key) when supplied. |
 | BOOK-6 | Subject search | To do | Users are actively requesting this feature |
 | BOOK-3 | Expand book to show details | To do | see kickoff notes |
 | BOOK-7 | Publish year range | To do | "books from the 90s", use first published year |

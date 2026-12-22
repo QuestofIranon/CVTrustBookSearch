@@ -43,10 +43,8 @@ class BookSearchTest extends TestCase
             'special characters' => [['title' => 'C++ & C# 100%']],
             'unicode' => [['title' => 'Les Misérables']],
             'zero' => [['title' => '0']],
-            'author only' => [['author' => 'Frank Herbert']],
-            'title and author' => [['title' => 'Dune', 'author' => 'Frank Herbert']],
+            'trimmed title' => [['title' => '  Dune  '], ['title' => 'Dune']],
             'blank author' => [['title' => 'Dune', 'author' => ' '], ['title' => 'Dune']],
-            'blank title' => [['title' => '', 'author' => 'Herbert'], ['author' => 'Herbert']],
         ];
     }
 
@@ -66,6 +64,7 @@ class BookSearchTest extends TestCase
             'missing' => [[]],
             'null' => [['title' => null, 'author' => null]],
             'blank' => [['title' => '  ', 'author' => '']],
+            'author only' => [['author' => 'Frank Herbert']],
         ];
     }
 
@@ -91,6 +90,51 @@ class BookSearchTest extends TestCase
 
         $overrides = ['fields' => '*', 'sort' => 'old', 'limit' => 20];
         $this->assertSame(BookSearch::parameters($input), BookSearch::parameters($input + $overrides));
+    }
+
+    public function test_cache_key_hashes_only_the_trimmed_title(): void
+    {
+        $key = 'openlibrary:search:'.hash('sha256', '{"title":"Dune"}');
+        $this->assertSame($key, BookSearch::cacheKey([
+            'title' => '  Dune  ', 'member_id' => 123, 'author' => 'Herbert', 'sort' => 'old',
+        ]));
+        $this->assertSame($key, BookSearch::cacheKey(BookSearch::parameters(['title' => 'Dune'])));
+
+        foreach (['dune', 'Dune!', '0', str_repeat('本', 500)] as $title) {
+            $other = BookSearch::cacheKey(['title' => $title]);
+            $this->assertNotSame($key, $other);
+            $this->assertMatchesRegularExpression('/^openlibrary:search:[a-f0-9]{64}$/', $other);
+        }
+    }
+
+    public static function retryDelays(): array
+    {
+        return [
+            'seconds' => [' 2 ', 3000, 2000],
+            'exact budget' => ['3', 3000, 3000],
+            'zero' => ['0', 1000, 0],
+            'over budget' => ['1', 999, null],
+            'huge delay' => [str_repeat('9', 30), 3000, null],
+            'future date' => ['Thu, 01 Jan 1970 00:00:03 GMT', 3000, 1750],
+            'date over budget' => ['Thu, 01 Jan 1970 00:00:03 GMT', 1700, null],
+            'past date' => ['Thu, 01 Jan 1970 00:00:01 GMT', 3000, 0],
+        ];
+    }
+
+    #[DataProvider('retryDelays')]
+    public function test_retry_delay_respects_remaining_milliseconds(string $header, int $remaining, ?int $expected): void
+    {
+        $this->assertSame($expected, BookSearch::retryDelayMs($header, $remaining, 1250));
+    }
+
+    public function test_missing_or_invalid_retry_headers_use_a_bounded_random_delay(): void
+    {
+        foreach (['', '-1', '1.5', 'tomorrow', 'Thu, 32 Jan 1970 00:00:00 GMT'] as $header) {
+            $delay = BookSearch::retryDelayMs($header, 3000, 1250);
+            $this->assertGreaterThanOrEqual(300, $delay);
+            $this->assertLessThanOrEqual(1000, $delay);
+            $this->assertNull(BookSearch::retryDelayMs($header, 299, 1250));
+        }
     }
 
     public static function results(): array

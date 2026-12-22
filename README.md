@@ -121,6 +121,14 @@ Search displays up to 10 works, newest first by first publication year. Open Lib
 
 Each result shows up to two lines of the title, one line for the first author and additional author count, and the first publication year when available. Hover over a shortened title or name to read it in full. The browser loads thumbnails from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) without sending a referrer. A book icon appears if the cover is missing or fails to load.
 
+#### Search caching and retries
+
+`POST /books` accepts title searches. A nonblank `author` fails validation until BOOK-14 adds author filtering. Blank searches skip both the cache and Open Library.
+
+Laravel caches successful public book lists, including empty lists, for three hours using the configured `CACHE_STORE` (database by default). The cache key uses a SHA-256 hash of the trimmed title criteria. Case and punctuation matter. A cache hit skips Open Library. A failed cache read or write logs a warning and lets the search continue. No additional cache service is required.
+
+Only HTTP 429 triggers retries. Each search makes at most three attempts and waits at most three seconds in total, excluding network time. The app honors `Retry-After` in seconds or as an HTTP date. It stops if the delay exceeds the remaining budget. A missing or invalid header triggers a fresh random wait of 300–1,000 milliseconds per retry. An unresolved 429 returns an empty list without caching it. BOOK-23 will add a generic error message.
+
 ### Developer testing
 
 After [installing dependencies](#install-project-dependencies), run the commands below from the project root. Start the container with `docker compose up -d web-server`. Build the frontend with `docker compose exec -T web-server npm run build` before the full PHP feature suite. Composer provides Ziggy's types, so install both Composer and npm dependencies even for frontend work.
