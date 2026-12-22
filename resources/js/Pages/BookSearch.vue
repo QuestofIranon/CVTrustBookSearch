@@ -1,18 +1,12 @@
 <script setup lang="ts">
+import BookResult from '@/Components/BookResult.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import type { Book } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{
-    books: {
-        title: string;
-        key: string;
-        first_publish_year?: number;
-        number_of_pages_median?: number;
-        author_name?: string[];
-        first_sentence?: string[];
-        cover_i?: number;
-    }[];
+    books: Book[];
     title: string;
 }>();
 
@@ -42,8 +36,8 @@ const search = () => {
         </form>
 
         <ul class="mt-6 divide-y divide-gray-200">
-            <li v-for="book in books" :key="book.key" class="py-2">
-                {{ book.title }}
+            <li v-for="book in books" :key="book.key" class="py-4">
+                <BookResult :book="book" />
             </li>
         </ul>
     </div>
