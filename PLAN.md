@@ -85,7 +85,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | BOOK-1 | Search books by title | Done | Fixed title encoding and requested book details. See the BOOK-1 plan below. |
 | **BOOK-16** | Identify Open Library search requests | Done | Send the configured app name and contact email when both are valid. Otherwise omit the header and warn once per search. |
 | BOOK-2 | Results list, top 10 | Done | Request the ten newest works by first publication year and preserve Open Library order. |
-| BOOK-4 | Book result component | In progress | Reuse a cover, title, author and first publication year summary. Pilot frontend CI checks. |
+| BOOK-4 | Book result component | Done | Reusable cover, title, author and first publication year summary. Separate frontend CI checks. |
 | BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
 | **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
 | BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
@@ -190,6 +190,12 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 | CI01–CI07 | Check passing and failing Vitest, type and lint runs. Exercise changed, unchanged, deleted and renamed files and an empty change set. |
 | CI08–CI11 | Verify both coverage modes, threshold failures and a frontend-only PR. |
 | Browser | Check phone and desktop widths, long text, failed covers and recovery when the cover changes. Use synthetic data and mocked images. |
+
+##### BOOK-4 validation
+
+- Passed 24 Vitest tests and 88 PHP tests (409 assertions), Vue type checking, ESLint, Pint and both production builds. No executable PHP lines changed under `app/`.
+- In isolated fixtures, a failing assertion, a type mismatch and a lint warning each failed their check. Changed-file linting handled an empty diff, a rename with spaces, deletion and a pre-existing warning in an untouched file.
+- Checked the built page in headless Edge at phone and desktop widths with mock data. Long titles and author names wrapped without overflow. A simulated 404 showed the local icon and a replacement cover loaded for the same work.
 
 ### Phase 2: Version Upgrades
 
