@@ -235,3 +235,9 @@ Phase 3 is to expand to the additional features requested to complete the projec
 | **BOOK-22** | Persist search state in the URL | To do | Refreshing or sharing the link should restore the search terms, filters, sort order and page. |
 
 Moved this out of Phase 1, it was a feature recommendation coming from QA but not specified as a requirement anywhere else
+
+## Follow up
+
+| Ticket | Title | Status | Notes |
+| -------- | ------- | -------- | ------- |
+| **BOOK-26** | Review BOOK-4 publication dates and frontend coverage | To do | Confirm whether the work’s first publication year is sufficient for stakeholders. If they need an edition-specific date, ask which edition to use. Frontend validation uses the installed tools to report test results without a JavaScript coverage percentage. Revisit percentage reporting if a coverage provider is approved. |
