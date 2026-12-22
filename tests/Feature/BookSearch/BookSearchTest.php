@@ -59,8 +59,9 @@ class BookSearchTest extends TestCase
         $this->assertSame(['TestLibrary (books@example.org)'], $request->header('User-Agent'));
         $this->assertSame('GET', $request->method());
         parse_str(parse_url($request->url(), PHP_URL_QUERY), $query);
-        $this->assertEquals($input, Arr::except($query, ['fields', 'limit']));
+        $this->assertEquals($input, Arr::except($query, ['fields', 'limit', 'sort']));
         $this->assertSame('10', $query['limit']);
+        $this->assertSame('new', $query['sort']);
         $this->assertEqualsCanonicalizing([
             'title', 'key', 'first_publish_year', 'number_of_pages_median',
             'author_name', 'first_sentence', 'cover_i',
@@ -99,10 +100,10 @@ class BookSearchTest extends TestCase
         );
     }
 
-    public function test_search_returns_sorted_books_with_and_without_details(): void
+    public function test_search_preserves_newest_first_order_and_optional_details(): void
     {
         $book = [
-            'title' => 'Dune',
+            'title' => 'Zeta',
             'key' => '/works/OL1W',
             'first_publish_year' => 1965,
             'number_of_pages_median' => 412,
@@ -110,13 +111,23 @@ class BookSearchTest extends TestCase
             'first_sentence' => ['A beginning is a very delicate time.'],
             'cover_i' => 123,
         ];
-        $other = ['title' => 'Dune Messiah', 'key' => '/works/OL2W'];
-        Http::fake(['https://openlibrary.org/search.json?*' => Http::response(['docs' => [$other, $book]])]);
+        $other = ['title' => 'Alpha', 'key' => '/works/OL2W', 'first_publish_year' => 1950];
+        Http::fake(['https://openlibrary.org/search.json?*' => Http::response(['docs' => [$book, $other]])]);
 
-        $this->post(route('books.search'), ['title' => 'dune'])
+        $this->post(route('books.search'), ['title' => 'a'])
             ->assertInertia(fn (Assert $page) => $page->where('books', [$book, $other]));
 
         Http::assertSentCount(1);
+    }
+
+    public function test_search_limits_an_oversized_response_to_the_first_ten_works(): void
+    {
+        $ten = array_map(fn ($id) => ['key' => "/works/OL{$id}W", 'title' => "Book {$id}"], range(1, 10));
+        $docs = [...$ten, ['key' => '/works/OL11W', 'title' => 'Another Book']];
+        Http::fake(['https://openlibrary.org/search.json?*' => Http::response(['docs' => $docs])]);
+
+        $this->post(route('books.search'), ['title' => 'book'])
+            ->assertInertia(fn (Assert $page) => $page->where('books', $ten));
     }
 
     public function test_blank_search_skips_open_library(): void

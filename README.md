@@ -117,6 +117,8 @@ If either value is missing, blank or invalid, search continues without a User-Ag
 
 The app is served on port 80 by default. If that port is already in use, set `APP_PORT` in `.env` (for example `APP_PORT=8000`) and open <http://localhost:8000/books> instead.
 
+Search displays up to 10 works, newest first by first publication year. Open Library applies `sort=new` before limiting results. Works with the same year or no year keep their Open Library order.
+
 #### Run PHP Tests
 
 After [installing dependencies](#install-project-dependencies), run the commands below from the project root with `web-server` running (`docker compose up -d web-server`). Before running the full feature suite for the first time, build the frontend with `docker compose run --rm web-server npm run build` so Laravel can load the Vite manifest.
