@@ -85,7 +85,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | BOOK-1 | Search books by title | Done | Fixed title encoding and requested book details. See the BOOK-1 plan below. |
 | **BOOK-16** | Identify Open Library search requests | Done | Send the configured app name and contact email when both are valid. Otherwise omit the header and warn once per search. |
 | BOOK-2 | Results list, top 10 | Done | Request the ten newest works by first publication year and preserve Open Library order. |
-| BOOK-4 | Book result component | To do | reusable, Sam. This should display an icon, name,  |
+| BOOK-4 | Book result component | In progress | Reuse a cover, title, author and first publication year summary. Pilot frontend CI checks. |
 | BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
 | **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
 | BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
@@ -164,6 +164,32 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 
 - PHPUnit passed 85 tests with 402 assertions. Vitest passed 9 tests. Pint, ESLint and TypeScript passed. All four changed executable PHP lines were covered (100%, minimum 80%).
 - Checked the built Vue page in headless Edge at 390 × 844 and 1280 × 800 with synthetic results. Both layouts showed ten rows in order, displayed duplicate titles separately and wrapped the long title. No live Open Library requests were made.
+
+#### BOOK-4 plan
+
+1. Share the existing TypeScript book type. Render a standalone Vue component for each work. Keep the search form, list, keys and result order on the page.
+2. Show a small cover beside the title, first author and first publication year. Let text wrap on phones and desktops.
+3. Split PR validation into independent frontend and PHP jobs. Run Vitest, type checking and changed-file linting separately from the 80% PHP diff coverage check.
+4. Document local test commands, check the production build and validate both jobs on the PR.
+
+##### BOOK-4 decision log
+
+- Use the work's first publication year, consistent with BOOK-2. Ask stakeholders whether they need a precise date and which edition it should describe. Investigate edition data if necessary.
+- Show the first author and count the others as "and N more". Omit missing author and year lines. Leave expanded details to BOOK-3.
+- Load small images directly from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) using the cover ID. Suppress the referrer and use a local book icon for absent or failed images. No extra search request is needed.
+- Use the installed tooling. Check types across the project and lint changed frontend files so unrelated formatting debt does not block the PR. Defer JavaScript coverage percentages until a provider is approved.
+- Keep the Laravel Vite override on the Vitest step only. Add `--php-only` for CI to avoid duplicate frontend tests while preserving local coverage defaults.
+
+##### BOOK-4 test plan
+
+| Cases | Verification |
+| --- | --- |
+| T01–T06 | Render complete and minimal books, one, two or five authors and empty author lists. |
+| T07–T13 | Check year labels, missing years, thumbnail attributes, invalid IDs, escaping, Unicode, long text and hidden details. |
+| T14–T19 | Preserve list length, order, separate metadata for duplicate titles, mixed availability and empty results. |
+| CI01–CI07 | Check passing and failing Vitest, type and lint runs. Exercise changed, unchanged, deleted and renamed files and an empty change set. |
+| CI08–CI11 | Verify both coverage modes, threshold failures and a frontend-only PR. |
+| Browser | Check phone and desktop widths, long text, failed covers and recovery when the cover changes. Use synthetic data and mocked images. |
 
 ### Phase 2: Version Upgrades
 
