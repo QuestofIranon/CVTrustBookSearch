@@ -136,6 +136,23 @@ After [installing dependencies](#install-project-dependencies), run the commands
 
 [PHPUnit](./phpunit.xml) uses an in-memory SQLite database, so tests need no local database setup. The book search feature tests mock Open Library and block unexpected HTTP requests.
 
+#### Audit search coverage
+
+Run these checks against your working tree. The first two commands match the search tests run on every PR. Each fails if its selection is empty.
+
+```sh
+# Search helpers in isolation
+docker compose exec -T web-server vendor/bin/phpunit --fail-on-empty-test-suite tests/Unit/BookSearchTest.php
+
+# Both /books routes, including requests to the fake Open Library service
+docker compose exec -T web-server vendor/bin/phpunit --fail-on-empty-test-suite tests/Feature/BookSearch
+
+# Combined terminal report and Clover XML inside the container
+docker compose exec -T -e XDEBUG_MODE=coverage web-server vendor/bin/phpunit --filter BookSearchTest --coverage-text --coverage-clover /tmp/book-search.xml
+```
+
+Read the **Lines** entries for `App\BookSearch` and `App\Http\Controllers\BookSearchController`. The summary includes unrelated application code. For BOOK-15 the audit target is at least 80% for each of the two files, with 100% preferred. To measure feature tests alone, replace `--filter BookSearchTest` with `tests/Feature/BookSearch`. The CI percentage check still applies only to changed PHP lines.
+
 #### Run frontend tests
 
 Vitest runs against the working tree, including uncommitted edits. The component and page tests render synthetic books without downloading covers or contacting Open Library.
@@ -205,7 +222,7 @@ The [PR workflow](.github/workflows/coverage.yml) runs two independent jobs on e
 | Check | Run locally | If it fails |
 | --- | --- | --- |
 | **Frontend validation** | Run all frontend tests, the project type check and the changed-file lint command above. | Compare expected and received values in Vitest. For type or lint errors, open the reported file and line. Check Composer dependencies if Ziggy types are missing. |
-| **PHP diff coverage (80%)** | Run `docker compose exec -T web-server vendor/bin/phpunit --filter DiffCoverageTest`, then the `--min=80 --php-only` command above. | Check the script tests and PHPUnit output, then add tests for the listed uncovered lines. The threshold is inclusive and skipped when no executable PHP lines changed. |
+| **PHP diff coverage (80%)** | Run `docker compose exec -T web-server vendor/bin/phpunit --filter DiffCoverageTest`, both [search suites](#audit-search-coverage) and the `--min=80 --php-only` command above. | Check the script and search test failures first. The search suites always run. The inclusive threshold is skipped when no executable PHP lines changed. |
 
 Frontend validation checks behavior, types and lint rules. JavaScript coverage percentages are deferred until a coverage provider is approved.
 
