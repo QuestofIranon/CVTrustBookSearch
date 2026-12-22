@@ -36,7 +36,13 @@ test.each([
     [['Ada', 'Bob', 'Cleo', 'Dan', 'Eva'], 'Ada and 4 more'],
 ] as const)('formats author names %j', async (names, expected) => {
     const html = await renderBook({ author_name: [...names] });
-    expect(html).toContain(`>${expected}</p>`);
+    const byline = html.match(/<p\b[^>]*>(.*?)<\/p>/s)?.[1];
+    expect(
+        byline
+            ?.replace(/<[^>]+>/g, ' ')
+            .trim()
+            .replace(/\s+/g, ' '),
+    ).toBe(expected);
     expect(html).not.toMatch(/Bob|First published/);
 });
 
@@ -72,10 +78,14 @@ test('escapes the title and author while preserving Unicode', async () => {
     expect(html).toContain('Zoë &amp; 李');
 });
 
-test('renders long titles and authors in full', async () => {
+test('limits long text visually while preserving the full title, name and author count', async () => {
     const title = 'A very long title '.repeat(25).trim();
     const author = 'Alexandra'.repeat(30);
-    const html = await renderBook({ title, author_name: [author] });
-    expect(html).toContain(title);
-    expect(html).toContain(author);
+    const html = await renderBook({ title, author_name: [author, 'Ada'] });
+    expect(html).toContain('line-clamp-2');
+    expect(html).toContain(`title="${title}"`);
+    expect(html).toContain(`>${title}</h2>`);
+    expect(html).toContain(`title="${author}"`);
+    expect(html).toContain(`class="truncate">${author}</span>`);
+    expect(html).toContain('>and 1 more</span>');
 });

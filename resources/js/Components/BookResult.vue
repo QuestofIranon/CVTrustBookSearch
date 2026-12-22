@@ -3,11 +3,9 @@ import type { Book } from '@/types';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{ book: Book }>();
-const byline = computed(() => {
-    const [first, ...others] =
-        props.book.author_name?.filter((name) => name.trim()) ?? [];
-    return others.length ? `${first} and ${others.length} more` : first;
-});
+const authors = computed(
+    () => props.book.author_name?.filter((name) => name.trim()) ?? [],
+);
 const coverFailed = ref(false);
 const coverUrl = computed(() => {
     const id = props.book.cover_i;
@@ -52,8 +50,20 @@ watch(coverUrl, () => {
             </svg>
         </div>
         <div class="min-w-0 space-y-1 break-words">
-            <h2 class="font-semibold text-gray-900">{{ book.title }}</h2>
-            <p v-if="byline" class="text-sm text-gray-700">{{ byline }}</p>
+            <h2
+                :title="book.title"
+                class="line-clamp-2 font-semibold text-gray-900"
+            >
+                {{ book.title }}
+            </h2>
+            <p v-if="authors.length" class="flex gap-1 text-sm text-gray-700">
+                <span :title="authors[0]" class="truncate">{{
+                    authors[0]
+                }}</span>
+                <span v-if="authors.length > 1" class="shrink-0"
+                    >and {{ authors.length - 1 }} more</span
+                >
+            </p>
             <p v-if="book.first_publish_year" class="text-sm text-gray-600">
                 First published {{ book.first_publish_year }}
             </p>

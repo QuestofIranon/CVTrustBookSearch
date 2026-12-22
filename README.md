@@ -119,7 +119,7 @@ The app is served on port 80 by default. If that port is already in use, set `AP
 
 Search displays up to 10 works, newest first by first publication year. Open Library applies `sort=new` before limiting results. Works with the same year or no year keep their Open Library order.
 
-Each result shows the title, the first author and a count of additional authors, and the first publication year when available. The browser loads thumbnails from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) without sending a referrer. A book icon appears if the cover is missing or fails to load.
+Each result shows up to two lines of the title, one line for the first author and additional author count, and the first publication year when available. Hover over a shortened title or name to read it in full. The browser loads thumbnails from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) without sending a referrer. A book icon appears if the cover is missing or fails to load.
 
 ### Developer testing
 
