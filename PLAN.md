@@ -168,7 +168,7 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 #### BOOK-4 plan
 
 1. Share the existing TypeScript book type. Render a standalone Vue component for each work. Keep the search form, list, keys and result order on the page.
-2. Show a small cover beside the title, first author and first publication year. Let text wrap on phones and desktops.
+2. Show a small cover beside the title, first author and first publication year. Limit the title to two lines and the author and year to one line each on phones and desktops.
 3. Split PR validation into independent frontend and PHP jobs. Run Vitest, type checking and changed-file linting separately from the 80% PHP diff coverage check.
 4. Document local test commands, check the production build and validate both jobs on the PR.
 
@@ -176,6 +176,7 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 
 - Use the work's first publication year, consistent with BOOK-2. Ask stakeholders whether they need a precise date and which edition it should describe. Investigate edition data if necessary.
 - Show the first author and count the others as "and N more". Omit missing author and year lines. Leave expanded details to BOOK-3.
+- After reviewing the first layout, keep summaries compact with CSS ellipses. Keep the author count visible and retain complete text in the markup for assistive technology and the future detail view.
 - Load small images directly from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers) using the cover ID. Suppress the referrer and use a local book icon for absent or failed images. No extra search request is needed.
 - Use the installed tooling. Check types across the project and lint changed frontend files so unrelated formatting debt does not block the PR. Defer JavaScript coverage percentages until a provider is approved.
 - Keep the Laravel Vite override on the Vitest step only. Add `--php-only` for CI to avoid duplicate frontend tests while preserving local coverage defaults.
@@ -195,7 +196,7 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 
 - Passed 24 Vitest tests and 88 PHP tests (409 assertions), Vue type checking, ESLint, Pint and both production builds. No executable PHP lines changed under `app/`.
 - In isolated fixtures, a failing assertion, a type mismatch and a lint warning each failed their check. Changed-file linting handled an empty diff, a rename with spaces, deletion and a pre-existing warning in an untouched file.
-- Checked the built page in headless Edge at phone and desktop widths with mock data. Long titles and author names wrapped without overflow. A simulated 404 showed the local icon and a replacement cover loaded for the same work.
+- Checked the built page in headless Edge at phone and desktop widths with mock data. Long titles used two lines and long names used one, with the additional author count visible. A simulated 404 showed the local icon and a replacement cover loaded for the same work.
 
 ### Phase 2: Version Upgrades
 
