@@ -23,3 +23,25 @@ test.each([
     expect(html).toContain(`value="${escaped}"`);
     expect(html).toContain(`>${escaped}</li>`);
 });
+
+test.each([
+    ['ten works', Array.from({ length: 10 }, (_, i) => `Book ${i + 1}`)],
+    ['fewer than ten works', ['Alpha', 'Bravo', 'Charlie']],
+    ['API order', ['Zulu', 'Alpha', 'Bravo']],
+    ['duplicate titles', ['Dune', 'Dune']],
+    ['a long title', ['A Very Long '.repeat(30) + 'Title']],
+] as const)('renders %s in the results list', async (_, titles) => {
+    const books = titles.map((title, i) => ({
+        key: `/works/OL${i + 1}W`,
+        title,
+    }));
+    const html = await renderToString(
+        createSSRApp(BookSearch, { title: '', books }),
+    );
+    const rows = Array.from(
+        html.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs),
+        (match) => match[1],
+    );
+
+    expect(rows).toEqual(titles);
+});

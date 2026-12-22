@@ -6,6 +6,8 @@ use Illuminate\Support\Arr;
 
 class BookSearch
 {
+    private const RESULT_LIMIT = 10;
+
     public static function userAgent(mixed $appName, mixed $email): ?string
     {
         if (
@@ -31,12 +33,13 @@ class BookSearch
 
         return $filters + [
             'fields' => 'title,key,first_publish_year,number_of_pages_median,author_name,first_sentence,cover_i',
-            'limit' => 10,
+            'limit' => self::RESULT_LIMIT,
+            'sort' => 'new',
         ];
     }
 
-    public static function sortedBooks(?array $books): array
+    public static function limitedBooks(?array $books): array
     {
-        return collect($books)->sortBy('title')->values()->all();
+        return array_slice($books ?? [], 0, self::RESULT_LIMIT);
     }
 }

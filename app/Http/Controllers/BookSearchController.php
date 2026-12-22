@@ -47,7 +47,7 @@ class BookSearchController extends Controller
             $response = $client->get('https://openlibrary.org/search.json', $search);
 
             if ($response->successful()) {
-                $books = BookSearch::sortedBooks($response->json('docs'));
+                $books = BookSearch::limitedBooks($response->json('docs'));
             }
         }
 
