@@ -45,22 +45,34 @@ class BookSearchTest extends TestCase
             'zero' => [['title' => '0']],
             'author only' => [['author' => 'Frank Herbert']],
             'title and author' => [['title' => 'Dune', 'author' => 'Frank Herbert']],
+            'blank author' => [['title' => 'Dune', 'author' => ' '], ['title' => 'Dune']],
+            'blank title' => [['title' => '', 'author' => 'Herbert'], ['author' => 'Herbert']],
         ];
     }
 
     #[DataProvider('filters')]
-    public function test_requests_the_ten_newest_works_matching_the_filters(array $filters): void
+    public function test_requests_the_ten_newest_works_matching_the_filters(array $filters, ?array $expected = null): void
     {
         $query = BookSearch::parameters($filters);
 
-        $this->assertSame($filters, Arr::except($query, ['fields', 'limit', 'sort']));
+        $this->assertSame($expected ?? $filters, Arr::except($query, ['fields', 'limit', 'sort']));
         $this->assertSame(10, $query['limit']);
         $this->assertSame('new', $query['sort']);
     }
 
-    public function test_blank_filters_produce_no_query(): void
+    public static function blankFilters(): array
     {
-        $this->assertSame([], BookSearch::parameters(['title' => '  ', 'author' => '']));
+        return [
+            'missing' => [[]],
+            'null' => [['title' => null, 'author' => null]],
+            'blank' => [['title' => '  ', 'author' => '']],
+        ];
+    }
+
+    #[DataProvider('blankFilters')]
+    public function test_blank_filters_produce_no_query(array $input): void
+    {
+        $this->assertSame([], BookSearch::parameters($input));
     }
 
     public function test_requests_only_the_seven_book_fields(): void
@@ -95,12 +107,15 @@ class BookSearchTest extends TestCase
         $other = ['title' => 'Alpha', 'key' => '/works/OL2W'];
         $older = $other + ['first_publish_year' => 1965];
         $sameYear = $other + ['first_publish_year' => 1990];
+        $duplicateTitles = [$book, ['key' => '/works/OL3W', 'title' => $book['title']]];
         $ten = array_map(fn ($id) => ['key' => "/works/OL{$id}W", 'title' => "Book {$id}"], range(1, 10));
 
         return [
             'newest first' => [[$book, $older], [$book, $older]],
             'same year' => [[$book, $sameYear], [$book, $sameYear]],
             'missing year' => [[$other, $book], [$other, $book]],
+            'exactly ten' => [$ten, $ten],
+            'same title, distinct keys' => [$duplicateTitles, $duplicateTitles],
             'oversized response' => [[...$ten, ['key' => '/works/OL11W', 'title' => 'Alpha']], $ten],
             'complete metadata' => [[$book], [$book]],
             'missing optional metadata' => [[$other], [$other]],
