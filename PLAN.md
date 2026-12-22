@@ -130,6 +130,36 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 - Dedicated variables keep Open Library identification independent of Laravel's application name, session cookie and mail settings. The contact address is unknown, so leave it unset until explicitly configured. Use a monitored address before launch.
 - Guzzle supplies a default User-Agent. Remove it on the individual outgoing request when either value is unusable so no identifying header is sent. Leave rate limiting and HTTP 429 handling to BOOK-19.
 
+#### BOOK-2 plan
+
+1. Send `sort=new` and `limit=10` with each Open Library search. Keep the existing filters and seven requested fields.
+2. Replace the local alphabetical sort with `BookSearch::limitedBooks()`. Share the limit with the request and pass the first ten works to Inertia in response order. Keep the existing Vue list.
+3. Run PHPUnit, Vitest, Pint, ESLint, TypeScript and the 80% PHP diff coverage check. Check the list on phone and desktop layouts.
+
+##### BOOK-2 decision log
+
+- "Top 10" means the first ten works in the active sort order. Follow Priya's preference for newest first in the handoff. Ask Open Library to order all matches before limiting results so the selection reflects that preference.
+- The [Search API](https://openlibrary.org/dev/docs/api/search) supports [`sort=new` for descending first publication year](https://github.com/internetarchive/openlibrary/blob/master/openlibrary/plugins/worksearch/schemes/works.py#L166-L170). Preserve the order returned for ties and missing years. Leave pagination to BOOK-9 and user-selectable sorting to BOOK-10.
+
+##### BOOK-2 test plan
+
+Use HTTP fakes with stray requests blocked and render the Vue page with synthetic works.
+
+| Case | Expected behavior | Tests |
+| --- | --- | --- |
+| T01 | Ten works render exactly once each. | Vue |
+| T02 | Three works render exactly three rows. | Vue |
+| T03 | An oversized response retains only the first ten works. | Unit, feature |
+| T04 | The list preserves non-alphabetical response order. | Feature, Vue |
+| T05 | Two work keys with the same title produce two rows. | Vue |
+| T06 | A long title renders in full. | Vue |
+| T07 | Every search sends `sort=new` and `limit=10`. | Unit, feature |
+| T08 | A newer title starting with Z stays ahead of an older title starting with A. | Unit, feature |
+| T09 | Works from the same year keep their relative order. | Unit |
+| T10 | A work without a publication year keeps its position. | Unit |
+| T11 | Extra input cannot override the sort. | Unit |
+| T12 | Empty or missing documents produce an empty list. | Unit |
+
 ### Phase 2: Version Upgrades
 
 The goal of phase 2 is to update the core framework versions to meet compliance. It has been moved to after phase 1 for the sake of time. In the real world this would also provide additional time to clear up the unknowns like if they need to undergo security review.
