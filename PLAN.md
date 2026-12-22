@@ -86,7 +86,7 @@ The goal of phase 1 is to have a working MVP that covers searching by the book t
 | **BOOK-16** | Identify Open Library search requests | Done | Send the configured app name and contact email when both are valid. Otherwise omit the header and warn once per search. |
 | BOOK-2 | Results list, top 10 | Done | Request the ten newest works by first publication year and preserve Open Library order. |
 | BOOK-4 | Book result component | Done | Reusable cover, title, author and first publication year summary. Separate frontend CI checks. |
-| BOOK-15 | Tests for search | To do | note: tests can't hit the real API, CI has no network access |
+| BOOK-15 | Tests for search | In progress | Audit search coverage and run the mocked search suites on every PR. |
 | **BOOK-19** | Investigate rate limits | To do | expected outcome: - Reduce avoidable API requests. - Handle HTTP 429 responses gracefully. - Inform users when rate limiting prevents a search. |
 | BOOK-12 | Make search faster | To do | Possible to do together with BOOK-19 |
 | **BOOK-23** | Handle Open Library failures | To do | Stop loading and show a clear error message if Open Library is unavailable or times out. |
@@ -198,6 +198,38 @@ Use HTTP fakes with stray requests blocked and render the Vue page with syntheti
 - In isolated fixtures, a failing assertion, a type mismatch and a lint warning each failed their check. Changed-file linting handled an empty diff, a rename with spaces, deletion and a pre-existing warning in an untouched file.
 - Checked the built page in headless Edge at phone and desktop widths with mock data. Long titles used two lines and long names used one, with the additional author count visible. A simulated 404 showed the local icon and a replacement cover loaded for the same work.
 
+#### BOOK-15 plan
+
+1. Measure executable lines in `BookSearch` and `BookSearchController` with PHPUnit Clover reports for unit, feature and combined search tests. Require at least 80% per file in the combined audit and aim for 100%.
+2. Add data-driven regression tests for the search page, query and response handling, and Vue rendering. Fake Open Library and block stray requests.
+3. Run the PHP search suites on every PR, even when no application code changes. Document the focused commands, validate CI and record final results.
+
+##### BOOK-15 decision log
+
+- Baseline on `fe92c9c` with PCOV was 16/16 helper lines and 24/28 controller lines (40/44 combined, 90.91%). Feature tests alone reached the same coverage. The four uncovered lines were the initial GET response. The audit included 32 unit, 18 feature and 23 Vue tests.
+- Line coverage misses behaviors such as upstream failures. Check both the requested query and the returned Inertia data. Keep the 80% CI threshold on changed PHP lines only. Assess Vue by scenario until BOOK-26 resolves coverage reporting.
+- Keep the original handoff intact. Test safe handling of upstream errors without requiring today's lack of error messages. Keep fixes in their own tickets.
+
+##### BOOK-15 test plan and QA findings
+
+| Cases | Expected behavior |
+| --- | --- |
+| T01–T03 | GET starts empty without HTTP. Successful searches for `dune` and `Pride & Prejudice` send the full title and return the mocked works. |
+| T04–T12 | Omitted, null or blank filters skip HTTP. Trim populated filters, ignore blank partners, reject each invalid input and prevent overrides of search defaults. |
+| T13–T18 | Preserve ten results. Missing or null documents, invalid JSON and HTTP 429/500/502/503/504 must not expose error payloads as books. Exclude extra member data from requests and warnings. |
+| T19–T23 | Unit-test absent, partial and blank filters, one and ten results, and duplicate titles with distinct keys. |
+| T24–T29 | Check initial Vue state, button availability during and after processing, escaping, mixed author names and independent metadata across rows. |
+
+| Handoff issue | Finding and owner |
+| --- | --- |
+| Wrong title results | BOOK-1 fixed encoding. Mocked regressions verify the application contract. Open Library controls live relevance. |
+| Rate limits and slow searches | A mocked 429 looks like no matches. BOOK-19 owns rate-limit feedback and BOOK-12 owns performance. |
+| Outages | A mocked 503 looks empty and a connection failure raises an exception. BOOK-23 owns timeout and outage handling, including safe logging. |
+| Empty or stale results | The list clears without a message (BOOK-24). Out-of-order responses remain unverified (BOOK-25). |
+| Refresh and sharing | GET starts empty. BOOK-22 owns URL persistence. |
+| Phone layout | BOOK-4 checked phone and desktop layouts and failed-cover recovery in a browser. |
+| Malformed responses | A string in `docs` caused a PHP type error. Null works and malformed author names broke Vue rendering. See BOOK-27. |
+
 ### Phase 2: Version Upgrades
 
 The goal of phase 2 is to update the core framework versions to meet compliance. It has been moved to after phase 1 for the sake of time. In the real world this would also provide additional time to clear up the unknowns like if they need to undergo security review.
@@ -241,3 +273,4 @@ Moved this out of Phase 1, it was a feature recommendation coming from QA but no
 | Ticket | Title | Status | Notes |
 | -------- | ------- | -------- | ------- |
 | **BOOK-26** | Review BOOK-4 publication dates and frontend coverage | To do | Confirm whether the work’s first publication year is sufficient for stakeholders. If they need an edition-specific date, ask which edition to use. Frontend validation uses the installed tools to report test results without a JavaScript coverage percentage. Revisit percentage reporting if a coverage provider is approved. |
+| **BOOK-27** | Validate malformed Open Library search responses | To do | Handle invalid document collections, null works, missing titles or keys and malformed author lists without crashing. Preserve valid results where possible and add regression tests. |
